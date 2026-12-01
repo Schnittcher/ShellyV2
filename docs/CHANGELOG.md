@@ -4,6 +4,7 @@
 
 ### Fixes
 - Rollladen (Cover): Die Variable "Status" zeigt jetzt alle Zustände, die das Gerät meldet (Offen, Öffnet, Gestoppt, Schließt, Geschlossen, Kalibrierung). Bisher fehlten Offen und Geschlossen, dort stand nur ein Strich. Die Darstellung ist keine Aufzählung mehr, denn die verlangt eine Variablenaktion, die diese Anzeige nicht hat (Symcon meldete im Editor "Diese Darstellung ist nur für Variablen mit einer Variablenaktion verfügbar"). Bestehende Variablen bekommen die neue Darstellung beim nächsten Auslesen der Komponenten.
+- Rollladen (Cover): Die Variable "Aktion Position" zeigte die Richtung umgekehrt an (ganz offen als "Geschlossen", ganz zu als "Geöffnet", 40 % offen als "40 % geschlossen"), weil Shelly die Position von 0 (zu) bis 100 (offen) zählt, die Darstellung aber von 0 = offen ausging. Jetzt stimmt die Anzeige. Die Variable "Aktuelle Position" und die Steuerung waren davon nicht betroffen. Bestehende Variablen bekommen die neue Darstellung beim nächsten Auslesen der Komponenten.
 
 ## 18.11.2026 - Version 1.1.9 (Beta Version)
 

@@ -2836,8 +2836,13 @@ trait Components
                 'actionWithExtraVariable' => [
                     'type'         => VARIABLETYPE_INTEGER,
                     'name'         => 'Position State',
+                    //Shelly zählt die Position von 0 (zu) bis 100 (offen), die Rollladen-Darstellung geht standardmäßig von 0 = offen aus
+                    //(Cover.GetStatus: current_pos "from 0 (fully closed) to 100 (fully open)").
                     'presentation' => [
-                        'PRESENTATION' => VARIABLE_PRESENTATION_SHUTTER,
+                        'PRESENTATION'       => VARIABLE_PRESENTATION_SHUTTER,
+                        'USAGE_TYPE'         => 0,
+                        'OPEN_OUTSIDE_VALUE' => 100,
+                        'CLOSE_INSIDE_VALUE' => 0,
                     ],
                     'action'        => [
                         'method' => 'Cover.GoToPosition',
