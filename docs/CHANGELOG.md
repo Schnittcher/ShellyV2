@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 01.12.2026 - Version 1.1.10 (Beta Version)
 
 ### Fixes
 - Rollladen (Cover): Die Variable "Status" zeigt jetzt alle Zustände, die das Gerät meldet (Offen, Öffnet, Gestoppt, Schließt, Geschlossen, Kalibrierung). Bisher fehlten Offen und Geschlossen, dort stand nur ein Strich. Die Darstellung ist keine Aufzählung mehr, denn die verlangt eine Variablenaktion, die diese Anzeige nicht hat (Symcon meldete im Editor "Diese Darstellung ist nur für Variablen mit einer Variablenaktion verfügbar"). Bestehende Variablen bekommen die neue Darstellung beim nächsten Auslesen der Komponenten.
