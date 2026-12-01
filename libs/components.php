@@ -2715,34 +2715,74 @@ trait Components
             ],
         ],
         'cover' => [
+            //Zustand laut Shelly-Doku: open, closed, opening, closing, stopped (steht weder offen noch zu) und calibrating. Die Variable ist nur
+            //eine Anzeige (die Aktionen hat "Action State"), deshalb die Darstellung Wert: Die Aufzählung verlangt eine Variablenaktion.
             'state' => [
                 'type'         => VARIABLETYPE_STRING,
                 'name'         => 'State',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                     'ICON'         => 'Shutter',
-                    'LAYOUT'       => 1,
                     'OPTIONS'      => '[
+                        {
+                            "Value": "open",
+                            "Caption": "Open",
+                            "IconActive": false,
+                            "IconValue": "",
+                            "ColorActive": true,
+                            "ColorValue": 65280,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
+                        },
                         {
                             "Value": "opening",
                             "Caption": "Opening",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 65280
+                            "ColorActive": true,
+                            "ColorValue": 65280,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         },
                         {
                             "Value": "stopped",
                             "Caption": "Stopped",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 16753920
+                            "ColorActive": true,
+                            "ColorValue": 16753920,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         },
                         {
                             "Value": "closing",
                             "Caption": "Closing",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 16711680
+                            "ColorActive": true,
+                            "ColorValue": 16711680,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
+                        },
+                        {
+                            "Value": "closed",
+                            "Caption": "Closed",
+                            "IconActive": false,
+                            "IconValue": "",
+                            "ColorActive": true,
+                            "ColorValue": 16711680,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
+                        },
+                        {
+                            "Value": "calibrating",
+                            "Caption": "Calibrating",
+                            "IconActive": false,
+                            "IconValue": "",
+                            "ColorActive": true,
+                            "ColorValue": 255,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         }
                     ]',
                 ],
