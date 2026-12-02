@@ -41,6 +41,9 @@ class ShellyBLUDevice extends ShellyModuleBase
         //Never delete this line!
         parent::ApplyChanges();
 
+        //Variablen mit dem früheren Ident (bthomedevice_<N>_<Feld>) auf den heutigen umstellen, bevor die Variablen angelegt werden.
+        $this->migrateDeviceIdents();
+
         $topics = $this->gateways();
         if (count($topics) > 0) {
             $this->SetReceiveDataFilter('.*(' . implode('|', array_map('preg_quote', $topics)) . ').*');
@@ -200,6 +203,65 @@ class ShellyBLUDevice extends ShellyModuleBase
     protected function componentChannel()
     {
         return (int) $this->GetBuffer('bluChannel');
+    }
+
+    //Die Idents der Variablen des Geräts enthalten keine Nummer des Geräts am Haupt-Gateway: "bthomedevice_battery" statt
+    //"bthomedevice_205_battery". Die Nummer hing am Haupt-Gateway und änderte sich beim Wechsel (oder beim erneuten Anlernen am Gateway):
+    //dann entstanden neue Variablen und Verknüpfungen, Ereignisse und Archive hingen an den alten. Gilt nur für diese Instanz, die
+    //Komponenten-Instanzen (ShellyComponent) behalten die Nummer, denn dort ist es die Nummer am Gateway.
+    protected function identFromPath(string $componentPath): string
+    {
+        return parent::identFromPath((string) preg_replace('/^bthomedevice:\d+\./', 'bthomedevice.', $componentPath));
+    }
+
+    //Gespeicherte Zeilen der Liste "Variablen" (Auswahl, Zeroing) tragen noch den früheren Ident mit Nummer.
+    protected function normalizeSavedIdent(string $ident): string
+    {
+        return (string) preg_replace('/^bthomedevice_\d+_/', 'bthomedevice_', $ident);
+    }
+
+    //Benennt die Variablen des Geräts mit dem früheren Ident (bthomedevice_<N>_<Feld>) auf den heutigen um (IPS_SetIdent: dieselbe
+    //Variable, also bleiben Variablen-ID, Archiv, Verknüpfungen und Ereignisse erhalten). Wiederholbar: Ohne frühere Idents tut es nichts.
+    //Gab es durch den Wechsel des Haupt-Gateways mehrere Variablen für dasselbe Feld, bekommt die zur aktuellen Nummer gehörende den
+    //neuen Ident, sonst die zuletzt aktualisierte. Die übrigen bleiben unverändert (sie werden nicht mehr gepflegt, löschen kann sie
+    //der Nutzer, denn in ihnen kann ein Archiv hängen).
+    private function migrateDeviceIdents(): void
+    {
+        $found = [];
+        foreach (IPS_GetChildrenIDs($this->InstanceID) as $child) {
+            if (IPS_VariableExists($child) && preg_match('/^bthomedevice_(\d+)_(.+)$/', IPS_GetObject($child)['ObjectIdent'], $match)) {
+                $found[$match[2]][(int) $match[1]] = $child;
+            }
+        }
+        if (count($found) == 0) {
+            return;
+        }
+        $saved = json_decode($this->ReadAttributeString('BluState'), true);
+        $current = is_array($saved) && isset($saved['channel']) && $saved['channel'] !== '' ? (int) $saved['channel'] : -1;
+        foreach ($found as $field => $variables) {
+            $newIdent = 'bthomedevice_' . $field;
+            if (@$this->GetIDForIdent($newIdent)) {
+                $this->SendDebug('migrateDeviceIdents', $newIdent . ' gibt es schon, die Variablen mit Nummer bleiben unverändert.', 0);
+                continue;
+            }
+            if (isset($variables[$current])) {
+                $variableID = $variables[$current];
+            } else {
+                $variableID = 0;
+                $newest = -1;
+                foreach ($variables as $candidate) {
+                    $updated = (int) IPS_GetVariable($candidate)['VariableUpdated'];
+                    if ($updated > $newest) {
+                        $newest = $updated;
+                        $variableID = $candidate;
+                    }
+                }
+            }
+            $oldIdent = IPS_GetObject($variableID)['ObjectIdent'];
+            if (IPS_SetIdent($variableID, $newIdent)) {
+                $this->SendDebug('migrateDeviceIdents', $oldIdent . ' => ' . $newIdent . ' (Variable ' . $variableID . ')', 0);
+            }
+        }
     }
 
     //Haupt-Gateway zuerst, danach die weiteren (ohne Doppelte und leere Einträge).
@@ -516,7 +578,7 @@ class ShellyBLUDevice extends ShellyModuleBase
             $this->updateBTHomeDerivedValues();
         }
         if ($battery !== null) {
-            $this->SetValue('bthomedevice_' . $this->componentChannel() . '_battery', $battery);
+            $this->SetValue($this->bthomeDeviceIdent('bthomedevice:' . $this->componentChannel(), 'battery'), $battery);
         }
         if ($stateChanged) {
             $this->SetBuffer('bluGwState', json_encode($state));
@@ -641,7 +703,7 @@ class ShellyBLUDevice extends ShellyModuleBase
         if ($nearest !== '') {
             $this->SetValue('NearestGateway', $nearest);
             //RSSI des Geräts ist das Signal des stärksten Gateways.
-            $this->SetValue('bthomedevice_' . $this->componentChannel() . '_rssi', $state[$nearest]['rssi']);
+            $this->SetValue($this->bthomeDeviceIdent('bthomedevice:' . $this->componentChannel(), 'rssi'), $state[$nearest]['rssi']);
         }
     }
 }

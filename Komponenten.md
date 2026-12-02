@@ -412,28 +412,28 @@ DALI Fehler | `dali_errors` | Text |  |
 DALI Störung | `dali_fault` | Ja/Nein |  | 
 
 ## BLU-Gerät (BTHome)
-Allgemeine Variablen eines BLU-Geräts am Gateway. Nur in der Instanz ShellyBLUDevice, nicht im kompletten Gerät (ShellyDevice).
+Allgemeine Variablen eines BLU-Geräts am Gateway. Nur in der Instanz ShellyBLUDevice, nicht im kompletten Gerät (ShellyDevice). Der Ident enthält keine Nummer des Geräts am Gateway (`bthomedevice_<Feld>`), damit er beim Wechsel des Haupt-Gateways gleich bleibt.
 
 Komponente `bthomedevice`
 
 Variable | Ident | Typ | Einheit | Aktion
 ------------ | ------------ | ------------ | ------------ | ------------
-RSSI | `bthomedevice_<Kanal>_rssi` | Ganzzahl | dBm | 
-Batterie | `bthomedevice_<Kanal>_battery` | Ganzzahl | % | 
-Letzte Aktualisierung | `bthomedevice_<Kanal>_last_updated_ts` | Ganzzahl | Datum/Uhrzeit | 
-Gekoppelt | `bthomedevice_<Kanal>_paired` | Ja/Nein |  | 
-Schlüssel hinterlegt | `bthomedevice_<Kanal>_key` | Ja/Nein |  | 
-Taste | `bthomedevice_<Kanal>_button` | Text |  | 
-Taste 2 | `bthomedevice_<Kanal>_button2` | Text |  | 
-Taste 3 | `bthomedevice_<Kanal>_button3` | Text |  | 
-Taste 4 | `bthomedevice_<Kanal>_button4` | Text |  | 
-Rad | `bthomedevice_<Kanal>_dial` | Text |  | 
-Rad Schritte | `bthomedevice_<Kanal>_dialsteps` | Ganzzahl |  | 
-Gefühlte Temperatur | `bthomedevice_<Kanal>_feels_like` | Zahl | °C | 
-Windrichtung (Text) | `bthomedevice_<Kanal>_wind_direction_text` | Text |  | 
-Firmware-Version | `bthomedevice_<Kanal>_fw_ver` | Text |  | 
-BLU-Gerät Fehler | `bthomedevice_<Kanal>_errors` | Text |  | 
-BLU-Gerät Störung | `bthomedevice_<Kanal>_fault` | Ja/Nein |  | 
+RSSI | `bthomedevice_rssi` | Ganzzahl | dBm | 
+Batterie | `bthomedevice_battery` | Ganzzahl | % | 
+Letzte Aktualisierung | `bthomedevice_last_updated_ts` | Ganzzahl | Datum/Uhrzeit | 
+Gekoppelt | `bthomedevice_paired` | Ja/Nein |  | 
+Schlüssel hinterlegt | `bthomedevice_key` | Ja/Nein |  | 
+Taste | `bthomedevice_button` | Text |  | 
+Taste 2 | `bthomedevice_button2` | Text |  | 
+Taste 3 | `bthomedevice_button3` | Text |  | 
+Taste 4 | `bthomedevice_button4` | Text |  | 
+Rad | `bthomedevice_dial` | Text |  | 
+Rad Schritte | `bthomedevice_dialsteps` | Ganzzahl |  | 
+Gefühlte Temperatur | `bthomedevice_feels_like` | Zahl | °C | 
+Windrichtung (Text) | `bthomedevice_wind_direction_text` | Text |  | 
+Firmware-Version | `bthomedevice_fw_ver` | Text |  | 
+BLU-Gerät Fehler | `bthomedevice_errors` | Text |  | 
+BLU-Gerät Störung | `bthomedevice_fault` | Ja/Nein |  | 
 
 ## BLU-Sensor (BTHome)
 Messwert eines Sensors eines BLU-Geräts (Typ, Name und Einheit je Sensor). Nur in der Instanz ShellyBLUDevice, nicht im kompletten Gerät (ShellyDevice).

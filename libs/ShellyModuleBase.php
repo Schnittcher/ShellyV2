@@ -883,7 +883,7 @@ class ShellyModuleBase extends IPSModuleStrict
             }
             $rows[] = [
                 'Name'                    => $name,
-                'Ident'                   => (string) $row['Ident'],
+                'Ident'                   => $this->normalizeSavedIdent((string) $row['Ident']),
                 'CleanKeyPath'            => (string) $row['CleanKeyPath'],
                 'Channel'                 => $row['Channel'] ?? '',
                 'actionWithExtraVariable' => !empty($row['actionWithExtraVariable']),
@@ -903,7 +903,8 @@ class ShellyModuleBase extends IPSModuleStrict
             $savedByIdent[$row['Ident']] = $row;
         }
         foreach ($cached as &$cachedRow) {
-            $ident = (string) ($cachedRow['Ident'] ?? '');
+            $ident = $this->normalizeSavedIdent((string) ($cachedRow['Ident'] ?? ''));
+            $cachedRow['Ident'] = $ident;
             if (isset($savedByIdent[$ident])) {
                 $cachedRow['Selected'] = $savedByIdent[$ident]['Selected'];
                 $cachedRow['Zeroing'] = $savedByIdent[$ident]['Zeroing'];
@@ -911,6 +912,14 @@ class ShellyModuleBase extends IPSModuleStrict
         }
         unset($cachedRow);
         return $cached;
+    }
+
+    //Ident einer gespeicherten Zeile der Liste "Variablen" (Property, Attribut) in der heutigen Form. Die Property gehört dem Nutzer und wird
+    //nicht umgeschrieben, deshalb tragen gespeicherte Zeilen nach einer Änderung der Idents noch den früheren Ident. ShellyBLUDevice
+    //überschreibt das (die Nummer des Geräts am Haupt-Gateway ist aus dem Ident entfallen).
+    protected function normalizeSavedIdent(string $ident): string
+    {
+        return $ident;
     }
 
     protected function rebuildVariables(): void
@@ -952,16 +961,18 @@ class ShellyModuleBase extends IPSModuleStrict
             //Um Herauszufinden um welchen Variablentyp es sich hier handelt
             $Component = $this->getValueByKeyPath($variable['CleanKeyPath']);
             if ($variable['Zeroing']) {
+                //Gespeicherte Zeilen können noch einen früheren Ident tragen (siehe normalizeSavedIdent()).
+                $ident = $this->normalizeSavedIdent((string) $variable['Ident']);
                 switch ($Component['type']) {
                     case VARIABLETYPE_BOOLEAN:
-                        $this->SetValue($variable['Ident'], false);
+                        $this->SetValue($ident, false);
                         break;
                     case VARIABLETYPE_STRING:
-                        $this->SetValue($variable['Ident'], '');
+                        $this->SetValue($ident, '');
                         break;
                     case VARIABLETYPE_FLOAT:
                     case VARIABLETYPE_INTEGER:
-                        $this->SetValue($variable['Ident'], 0);
+                        $this->SetValue($ident, 0);
                         break;
                     default:
                         $this->LogMessage('Error by zeroing Values.', KL_ERROR);
@@ -1507,8 +1518,9 @@ class ShellyModuleBase extends IPSModuleStrict
         $oldMap = [];
         foreach ($oldList as $item) {
             if (!empty($item['Ident'])) {
-                $oldMap[$item['Ident']]['selected'] = $item['Selected'];
-                $oldMap[$item['Ident']]['zeroing'] = $item['Zeroing'];
+                $oldIdent = $this->normalizeSavedIdent((string) $item['Ident']);
+                $oldMap[$oldIdent]['selected'] = $item['Selected'];
+                $oldMap[$oldIdent]['zeroing'] = $item['Zeroing'];
             }
         }
 

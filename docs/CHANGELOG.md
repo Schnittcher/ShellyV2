@@ -1,5 +1,10 @@
 # Changelog
 
+## 02.12.2026 - Version 1.1.11
+
+### Fixes
+- Shelly BLU-Gerät (Instanz ShellyBLUDevice): Die Idents der Variablen des Geräts enthalten die Nummer des Geräts am Haupt-Gateway nicht mehr (`bthomedevice_battery` statt `bthomedevice_205_battery`). Wechselt man das Haupt-Gateway oder lernt das Gerät am Gateway neu an, bleiben die Variablen erhalten. Bisher entstanden dabei neue Variablen, und Verknüpfungen, Ereignisse und Archive hingen an den alten. Bestehende Instanzen werden beim Update automatisch umgestellt: Die Variablen behalten ID, Archiv, Verknüpfungen und Ereignisse, Auswahl und Zeroing bleiben erhalten. Achtung: Skripte, die diese Variablen über den Ident ansprechen, brauchen den neuen Ident. Die Sensoren (`bthomesensor_…`), BLU-Thermostate und die Komponenten-Instanzen sind nicht betroffen. Variablen, die ein früherer Wechsel des Haupt-Gateways übrig gelassen hat (`bthomedevice_<N>_…`), bleiben unverändert stehen und können gelöscht werden.
+
 ## 01.12.2026 - Version 1.1.10 (Beta Version)
 
 ### Fixes

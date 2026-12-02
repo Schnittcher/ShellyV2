@@ -28,15 +28,15 @@ Fachliche und technische Orientierung für das Repository `ShellyV2` (Bibliothek
 
 ## Architektur und Datenfluss
 
-Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic (`<Topic>/rpc` für Anfragen, `<Topic>/events/rpc` für Meldungen). Die Variablen entstehen aus `Shelly.GetComponents` und der Auswahl in der Liste "Variablen". Beim Start liest eine Instanz nur den Status ihrer Komponenten (`keys`, versetzt), ein vollständiger Abruf läuft bei neuer Instanz, geänderter Konfiguration oder neuer Version. BLU-Geräte werden über die MAC-Adresse aus mehreren Gateways zu einer Instanz zusammengeführt (Idents mit der Nummer des Haupt-Gateways).
+Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic (`<Topic>/rpc` für Anfragen, `<Topic>/events/rpc` für Meldungen). Die Variablen entstehen aus `Shelly.GetComponents` und der Auswahl in der Liste "Variablen". Beim Start liest eine Instanz nur den Status ihrer Komponenten (`keys`, versetzt), ein vollständiger Abruf läuft bei neuer Instanz, geänderter Konfiguration oder neuer Version. BLU-Geräte werden über die MAC-Adresse aus mehreren Gateways zu einer Instanz zusammengeführt (Idents des Geräts ohne Nummer (`bthomedevice_<Feld>`, über den Hook `identFromPath()`)).
 
 ## Öffentliche und persistente Verträge
 
 - Properties: `MQTTTopic`, `VariableList`, bei Komponenten `Component` und `Channel`, bei BLU `BLUAddress` und `AdditionalGateways`.
-- Variablen und Idents: `<komponente>_<Kanal>_<feld>` (zum Beispiel `switch_0_output`), BLU `bthomedevice_<N>_…` und `bthomesensor_<Objekt*100+Index>_value`. Idents dürfen sich nicht ändern, sonst gehen Archive und Skripte verloren.
+- Variablen und Idents: `<komponente>_<Kanal>_<feld>` (zum Beispiel `switch_0_output`), BLU-Gerät in der Instanz ShellyBLUDevice `bthomedevice_<Feld>` (seit 1.1.11 ohne Nummer, vorher `bthomedevice_<N>_<Feld>`, `ApplyChanges()` stellt bestehende Variablen per `IPS_SetIdent` um) und `bthomesensor_<Objekt*100+Index>_value`. Idents dürfen sich nicht ändern, sonst gehen Archive und Skripte verloren.
 - Öffentliche Methoden: `SHY_callRPCFunction`, `SHY_requestComponentsStatus`, `SHY_KVS…`.
 - Datenformate und Caches: Attribute `ReadState` und `BluState` (gemerkter Stand für den schnellen Start), Buffer (flüchtig, nach einem Neustart leer).
-- Migrationen: Eine neue Bibliotheksversion löst einmal einen vollständigen Abruf aus.
+- Migrationen: Eine neue Bibliotheksversion löst einmal einen vollständigen Abruf aus. ShellyBLUDevice stellt in `ApplyChanges()` die früheren Idents `bthomedevice_<N>_<Feld>` auf `bthomedevice_<Feld>` um (`migrateDeviceIdents()`, wiederholbar), gespeicherte Listenzeilen werden beim Lesen abgebildet (`normalizeSavedIdent()`).
 
 ## Prüfung und Veröffentlichung
 

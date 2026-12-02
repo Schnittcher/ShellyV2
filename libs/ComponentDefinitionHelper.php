@@ -199,6 +199,13 @@ trait ComponentDefinitionHelper
         return [$result, $number];
     }
 
+    //Ident einer Variable aus dem Pfad im Status ("switch:0.output" => "switch_0_output"). Eine Instanz kann das überschreiben, wenn ihre
+    //Idents anders aussehen sollen (ShellyBLUDevice lässt bei dem BLU-Gerät die Nummer weg).
+    protected function identFromPath(string $componentPath): string
+    {
+        return str_replace(['.', ':'], '_', $componentPath);
+    }
+
     protected function cleanComponentPath($componentPath)
     {
         // Prüfen auf Doppelpunkt mit Zahl
@@ -215,8 +222,8 @@ trait ComponentDefinitionHelper
             $base = explode('.', $componentPath)[0];
         }
 
-        // ident = original mit . und : ersetzt durch _
-        $ident = str_replace(['.', ':'], '_', $componentPath);
+        // ident = original mit . und : ersetzt durch _ (Instanzen können das über identFromPath() ändern)
+        $ident = $this->identFromPath((string) $componentPath);
 
         return [
             'base'     => $base,

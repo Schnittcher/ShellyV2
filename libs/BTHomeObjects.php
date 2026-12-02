@@ -335,6 +335,13 @@ trait BTHomeObjects
         return $this->isBTHomeButtonSensor($config, $infos[(int) ($config['obj_id'] ?? -1)] ?? null);
     }
 
+    //Ident einer Variable des BLU-Geräts ($deviceKey = "bthomedevice:N", $field z.B. "battery"). Er entsteht wie bei allen Variablen aus dem
+    //Pfad (siehe identFromPath()): "bthomedevice_<N>_battery", in der Instanz ShellyBLUDevice ohne Nummer: "bthomedevice_battery".
+    protected function bthomeDeviceIdent(string $deviceKey, string $field): string
+    {
+        return $this->identFromPath($deviceKey . '.' . $field);
+    }
+
     //Ereignis eines BLU-Geräts (NotifyEvent: component bthomedevice:N, event z.B. single_push) in die Tasten-Variable des
     //Geräts schreiben. Am echten Gateway kommen Tastendrücke ausschließlich als Ereignis (am Gerät gibt es keinen
     //Status-Wert dafür).
@@ -364,7 +371,7 @@ trait BTHomeObjects
         if ($idx < 0 || $idx > 3) {
             return;
         }
-        $ident = 'bthomedevice_' . substr($component, strlen('bthomedevice:')) . '_button' . ($idx > 0 ? (string) ($idx + 1) : '');
+        $ident = $this->bthomeDeviceIdent($component, 'button' . ($idx > 0 ? (string) ($idx + 1) : ''));
         //Erster Tastendruck dieses Geräts bzw. dieser Taste: ab jetzt gehört die Tasten-Variable dazu (legt die Variable an, sofern
         //diese Instanz das Gerät enthält).
         $seen = json_decode($this->GetBuffer('bthomeButtonDevices'), true);
@@ -419,7 +426,7 @@ trait BTHomeObjects
             }
             $params['bthomesensor:' . $sensor['id']] = $status;
             if ($sensor['obj_id'] == 1 && isset($sensor['value'])) {
-                $this->SetValue('bthomedevice_' . substr($deviceKey, strlen('bthomedevice:')) . '_battery', (int) $sensor['value']);
+                $this->SetValue($this->bthomeDeviceIdent($deviceKey, 'battery'), (int) $sensor['value']);
             }
         }
         if (count($params) > 0) {
@@ -468,20 +475,20 @@ trait BTHomeObjects
     //während einer Drehung mehrere Pakete, manche mit steps 0 (Beginn) - die Schritte werden nur bei steps > 0 übernommen.
     protected function setBTHomeDialEvent(string $component, string $eventName, array $event)
     {
-        $base = 'bthomedevice_' . substr($component, strlen('bthomedevice:'));
+        $dialIdent = $this->bthomeDeviceIdent($component, 'dial');
         $seen = json_decode($this->GetBuffer('bthomeDialDevices'), true);
         $seen = is_array($seen) ? $seen : [];
         if (!in_array($component, $seen, true)) {
             $seen[] = $component;
             $this->SetBuffer('bthomeDialDevices', json_encode($seen));
-            if (!@$this->GetIDForIdent($base . '_dial')) {
+            if (!@$this->GetIDForIdent($dialIdent)) {
                 $this->rebuildVariables();
             }
         }
-        $this->SetValue($base . '_dial', $eventName);
+        $this->SetValue($dialIdent, $eventName);
         $steps = (int) ($event['steps'] ?? 0);
         if ($steps > 0) {
-            $this->SetValue($base . '_dialsteps', $eventName == 'rotate_left' ? $steps : -$steps);
+            $this->SetValue($this->bthomeDeviceIdent($component, 'dialsteps'), $eventName == 'rotate_left' ? $steps : -$steps);
         }
         $this->applyBTHomeEventSensors($component, $event);
     }
@@ -577,7 +584,7 @@ trait BTHomeObjects
         if ($channel === '') {
             return;
         }
-        $feelsLike = 'bthomedevice_' . $channel . '_feels_like';
+        $feelsLike = $this->bthomeDeviceIdent('bthomedevice:' . $channel, 'feels_like');
         if (@$this->GetIDForIdent($feelsLike)) {
             $temperature = $this->bthomeSensorNumber([6900, 200]);
             $humidity = $this->bthomeSensorNumber([4600, 300]);
@@ -587,7 +594,7 @@ trait BTHomeObjects
                 $this->SetValue($feelsLike, $this->bthomeFeelsLike($temperature, $humidity, $windSpeed * 3.6));
             }
         }
-        $direction = 'bthomedevice_' . $channel . '_wind_direction_text';
+        $direction = $this->bthomeDeviceIdent('bthomedevice:' . $channel, 'wind_direction_text');
         if (@$this->GetIDForIdent($direction)) {
             $degrees = $this->bthomeSensorNumber([9400]);
             if ($degrees !== null) {

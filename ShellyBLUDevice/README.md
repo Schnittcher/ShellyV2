@@ -23,7 +23,7 @@ Idealerweise wird die Instanz über den Konfigurator angelegt (Gruppe "BLU-Gerä
 
 Feld | Beschreibung
 ------------ | ----------------
-Haupt-Gateway (MQTT Topic) | Das Topic des Gateways, von dem die Nummerierung der Variablen stammt. Das Gerät muss an diesem Gateway angelernt sein.
+Haupt-Gateway (MQTT Topic) | Das Topic des Gateways, von dem die Komponenten des Geräts gelesen werden. Das Gerät muss an diesem Gateway angelernt sein. Das Haupt-Gateway muss beim Auslesen der Komponenten antworten, sonst werden die Gateways nicht zusammengeführt: Am besten das zuverlässigste nehmen. Es muss nicht das mit dem stärksten Empfang sein.
 MAC-Adresse des BLU-Geräts | MAC-Adresse des BLU-Geräts, z. B. `aa:bb:cc:dd:ee:ff` (Groß-/Kleinschreibung egal).
 Weitere Gateways | Alle weiteren Gateways (MQTT Topics), an denen dasselbe Gerät angelernt ist. Alle Gateways müssen mit demselben MQTT Server/Client verbunden sein.
 Stärkstes Gateway: maximales Alter | Ein Gateway zählt für "Stärkstes Gateway" nur, wenn es das Gerät in dieser Zeit (Sekunden) gehört hat.
@@ -34,7 +34,9 @@ Variablen | Auswahl der Variablen, ebenfalls die Funktion "Zeroing" (Variable wi
 Alle Variablen einer Instanz. Die Namen der Variablen des Geräts beginnen mit dem Namen des Geräts, den man am Gateway vergeben hat, sonst mit der MAC-Adresse (z. B. `aa:bb:cc:dd:ee:ff - Battery`). In der Liste "Variablen" der Instanz kann man einzelne abwählen.
 
 ### 2.1 Variablen des Geräts
-Der Ident beginnt mit `bthomedevice_<N>_`, `<N>` ist die Nummer des Geräts am Haupt-Gateway.
+Der Ident lautet `bthomedevice_<Feld>`, zum Beispiel `bthomedevice_battery`. Er enthält keine Nummer des Geräts am Haupt-Gateway: Wechselt man das Haupt-Gateway oder lernt das Gerät am Gateway neu an, bleiben die Variablen (und damit Verknüpfungen, Ereignisse und Archive) erhalten.
+
+Bis Version 1.1.10 hießen die Idents `bthomedevice_<N>_<Feld>`, `<N>` war die Nummer des Geräts am Haupt-Gateway. Bestehende Instanzen werden beim Update automatisch umgestellt (dieselbe Variable, nur der Ident ändert sich, Auswahl und Zeroing bleiben). Variablen, die durch einen früheren Wechsel des Haupt-Gateways übrig geblieben sind, behalten ihren alten Ident und können gelöscht werden. Skripte, die die Variablen über den Ident ansprechen, brauchen den neuen Ident. Die Idents der Sensoren (`bthomesensor_<Objekt*100+Index>_…`) bleiben wie sie sind.
 
 Variable | Ident | Typ | Beschreibung
 ------------ | ------------ | ------------ | ----------------
@@ -80,7 +82,7 @@ Kanal | 96 | Zahl | aktiver Kanal | Remote Control ZB
 Luftdruck, Taupunkt, Spannung, Niederschlag, Feuchtigkeit (Regen), Wind (Geschwindigkeit und Böen), UV-Index, Richtung | 4, 8, 12, 95, 32, 68, 70, 94 | Zahl bzw. Ja/Nein | hPa, °C, V, mm, Nass/Trocken, m/s, -, ° | Wetterstation (nach der Doku, nicht an einem echten Gerät geprüft)
 
 ### 2.4 Berechnete Werte (Wetterstation)
-Hat das Gerät Temperatur, Luftfeuchtigkeit und Windgeschwindigkeit bzw. eine Windrichtung (z. B. Wetterstation), legt die Instanz zwei weitere Variablen an, die sie aus den Messwerten berechnet. Der Ident beginnt wie beim Gerät mit `bthomedevice_<N>_`. Sie werden bei jedem neuen Messwert aktualisiert und lassen sich in der Liste Variablen abwählen.
+Hat das Gerät Temperatur, Luftfeuchtigkeit und Windgeschwindigkeit bzw. eine Windrichtung (z. B. Wetterstation), legt die Instanz zwei weitere Variablen an, die sie aus den Messwerten berechnet. Der Ident beginnt wie beim Gerät mit `bthomedevice_`. Sie werden bei jedem neuen Messwert aktualisiert und lassen sich in der Liste Variablen abwählen.
 
 Variable | Ident | Typ | Beschreibung
 ------------ | ------------ | ------------ | ----------------
