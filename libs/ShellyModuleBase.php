@@ -1071,6 +1071,27 @@ class ShellyModuleBase extends IPSModuleStrict
         }
     }
 
+    //Steht der Name des BLU-Geräts (bzw. seine MAC-Adresse) vor den Namen der Variablen? In der Instanz ShellyBLUDevice nur, wenn die
+    //Einstellung "Gerätename" an ist, sonst (Komponenten-Instanzen) immer, damit die Messwerte mehrerer BLU-Geräte unterscheidbar sind.
+    protected function bthomeNamePrefixEnabled(): bool
+    {
+        return !$this->deviceNamePrefixIsOptional() || $this->channelNameSetting();
+    }
+
+    //Ist der Name des Geräts bzw. Kanals vor den Variablennamen eine Einstellung der Instanz? Bei ShellyDevice und ShellyComponent gilt das
+    //für Komponenten mit nur einem Kanal (siehe hasSingleChannel()), ShellyBLUDevice überschreibt es: Die Instanz hat nur dieses eine
+    //Gerät, der Name der Instanz sagt, welches es ist.
+    protected function deviceNamePrefixIsOptional(): bool
+    {
+        return false;
+    }
+
+    //Stand der Einstellung "Kanalname" (Property AddChannelName). ShellyBLUDevice überschreibt es mit "Gerätename" (AddDeviceName).
+    protected function channelNameSetting(): bool
+    {
+        return (bool) @$this->ReadPropertyBoolean('AddChannelName');
+    }
+
     //Ändert die Einstellung "Kanalname" bei diesem Gerät überhaupt etwas? Nur wenn es eine Komponente mit einem Namen und nur einem
     //Kanal gibt (z.B. ein einzelner Switch). Hat das Gerät nur Komponenten mit mehreren Kanälen (z.B. vier Switches), steht der Name
     //immer davor. Ist die Konfiguration des Geräts nicht im Buffer (z.B. nach einem Neustart von Symcon), gilt das Ergebnis des
@@ -1199,12 +1220,13 @@ class ShellyModuleBase extends IPSModuleStrict
     }
 
     //Hat die Komponente am Gerät nur einen Kanal (switch:0, aber nicht zusätzlich switch:1)? Nur dann ist der Kanalname im
-    //Variablennamen eine Einstellung. BLU-Geräte zählen nicht dazu, sie behalten ihr Präfix (Name oder MAC-Adresse). Ohne bekannte
-    //Konfiguration des Geräts: false.
+    //Variablennamen eine Einstellung. Das BLU-Gerät (bthomedevice) und der Thermostat (blutrv) haben das Präfix (Name oder MAC-Adresse)
+    //immer, außer in der Instanz ShellyBLUDevice (siehe deviceNamePrefixIsOptional()): Dort ist das Gerät das einzige der Instanz.
+    //Ohne bekannte Konfiguration des Geräts: false.
     private function hasSingleChannel($component): bool
     {
         if (in_array($component, ['bthomedevice', 'blutrv'], true)) {
-            return false;
+            return $this->deviceNamePrefixIsOptional();
         }
         $configs = json_decode($this->GetBuffer('componentConfigs'), true);
         if (!is_array($configs)) {
@@ -1225,7 +1247,7 @@ class ShellyModuleBase extends IPSModuleStrict
     //benennt registerComponentVariables() um, wenn der Nutzer die Einstellung ändert.
     private function useChannelNamePrefix($component): bool
     {
-        return @$this->ReadPropertyBoolean('AddChannelName') || !$this->hasSingleChannel($component);
+        return $this->channelNameSetting() || !$this->hasSingleChannel($component);
     }
 
     //Generischer Zugriff auf ein einzelnes Feld aus der Geräte-Config einer Komponente (z.B.
@@ -1255,7 +1277,7 @@ class ShellyModuleBase extends IPSModuleStrict
         $multipleObjectChannels = count($objectChannels) > 1;
 
         //Hat der Nutzer die Einstellung "Kanalname" geändert, werden die vorhandenen Variablen umbenannt (nicht gelöscht und neu angelegt).
-        $channelNameMode = @$this->ReadPropertyBoolean('AddChannelName') ? '1' : '0';
+        $channelNameMode = $this->channelNameSetting() ? '1' : '0';
         $appliedMode = $this->ReadAttributeString('ChannelNameApplied');
         $renameChannelNames = $appliedMode !== '' && $appliedMode !== $channelNameMode;
 
@@ -1275,6 +1297,8 @@ class ShellyModuleBase extends IPSModuleStrict
                 }
                 $presentation = $tmpComponent['presentation'];
                 $variableType = $tmpComponent['type'];
+                //Der Name, den die Variable mit der anderen Einstellung "Kanalname" bzw. "Gerätename" hätte (null = die Einstellung ändert hier nichts).
+                $otherName = null;
                 if (substr($variable['CleanKeyPath'], -6) == '.fault') {
                     $presentation = $this->faultPresentation();
                 }
@@ -1284,6 +1308,9 @@ class ShellyModuleBase extends IPSModuleStrict
                     $variableType = $sensorVariable['type'];
                     $presentation = $sensorVariable['presentation'];
                     $name = $sensorVariable['name'];
+                    if ($this->deviceNamePrefixIsOptional()) {
+                        $otherName = $this->getBTHomeSensorVariable('bthomesensor:' . $variable['Channel'], !$this->bthomeNamePrefixEnabled())['name'];
+                    }
                 } elseif (in_array($variable['CleanKeyPath'], ['bthomedevice.button', 'bthomedevice.button2', 'bthomedevice.button3', 'bthomedevice.button4'], true)) {
                     $presentation = $this->bthomeButtonPresentation();
                 } elseif ($variable['CleanKeyPath'] == 'bthomedevice.dial') {
@@ -1291,6 +1318,9 @@ class ShellyModuleBase extends IPSModuleStrict
                 } elseif ($variable['CleanKeyPath'] == 'bthomesensor.last_updated_ts') {
                     //Zeitstempel eines Sensors: Sensorname voranstellen statt der Kanalnummer
                     $name = $this->getBTHomeSensorVariable('bthomesensor:' . $variable['Channel'])['name'] . ' - ' . $this->Translate($tmpComponent['name']);
+                    if ($this->deviceNamePrefixIsOptional()) {
+                        $otherName = $this->getBTHomeSensorVariable('bthomesensor:' . $variable['Channel'], !$this->bthomeNamePrefixEnabled())['name'] . ' - ' . $this->Translate($tmpComponent['name']);
+                    }
                 }
                 $isWritable = true;
                 $dynamicEnumOptions = null;
@@ -1367,13 +1397,15 @@ class ShellyModuleBase extends IPSModuleStrict
                     $name = $this->Translate($tmpComponent['name']);
                 }
                 //Der Name, den die Variable mit der anderen Einstellung hätte (nur wenn die Einstellung hier etwas ändert).
-                $otherName = null;
                 if ($physicalName != null && $this->hasSingleChannel($base)) {
                     $otherName = $namePrefix != null ? $this->Translate($tmpComponent['name']) : $physicalName . ' - ' . $this->Translate($tmpComponent['name']);
                 }
                 //Gerät mit mehreren Tasten: die erste heißt "Taste 1".
                 if ($variable['CleanKeyPath'] == 'bthomedevice.button' && $this->bthomeDeviceButtonCount('bthomedevice:' . $variable['Channel']) > 1) {
                     $name = ($namePrefix != null ? $namePrefix . ' - ' : '') . $this->Translate('Button') . ' 1';
+                    if ($physicalName != null && $this->hasSingleChannel($base)) {
+                        $otherName = ($namePrefix != null ? '' : $physicalName . ' - ') . $this->Translate('Button') . ' 1';
+                    }
                 }
 
                 // CCT-Farbtemperaturbereich vom Gerät übernehmen

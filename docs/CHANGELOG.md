@@ -1,5 +1,10 @@
 # Changelog
 
+## 09.12.2026 - Version 1.1.12
+
+### Neu
+- Shelly BLU-Gerät (Instanz ShellyBLUDevice): Der Name des Geräts steht nicht mehr standardmäßig vor den Namen der Variablen, sie heißen jetzt nur "Batterie", "Fenster" und so weiter (der Name der Instanz sagt, welches Gerät es ist). Mit dem neuen Schalter "Gerätename vor die Variablennamen setzen" steht er davor, wie bisher. Ändert man den Schalter, werden die vorhandenen Variablen beim nächsten Auslesen umbenannt (nicht gelöscht, Archive und Verknüpfungen bleiben); selbst vergebene Namen bleiben. Achtung: Bestehende Variablen behalten bei einem Update ihren Namen (mit Gerätenamen). Neue Variablen heißen ohne, bis der Schalter eingeschaltet wird. BLU-Thermostate (Komponenten-Instanzen) sind nicht betroffen.
+
 ## 02.12.2026 - Version 1.1.11
 
 ### Fixes

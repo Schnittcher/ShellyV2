@@ -28,10 +28,11 @@ MAC-Adresse des BLU-Geräts | MAC-Adresse des BLU-Geräts, z. B. `aa:bb:cc:dd:ee
 Weitere Gateways | Alle weiteren Gateways (MQTT Topics), an denen dasselbe Gerät angelernt ist. Alle Gateways müssen mit demselben MQTT Server/Client verbunden sein.
 Stärkstes Gateway: maximales Alter | Ein Gateway zählt für "Stärkstes Gateway" nur, wenn es das Gerät in dieser Zeit (Sekunden) gehört hat.
 Debug: Fehlende Idents | Zusätzliche Debug-Ausgaben, falls Variablen fehlen.
+Gerätename vor die Variablennamen setzen | Aus (Standard): Die Variablen heißen nur "Batterie", "Fenster" und so weiter, der Name der Instanz sagt, welches Gerät gemeint ist. An: Der Name des Geräts, den man am Gateway vergeben hat (sonst die MAC-Adresse), steht davor, zum Beispiel "Wohnzimmer Fenster - Batterie". Ändert man den Schalter, werden die vorhandenen Variablen beim nächsten Auslesen umbenannt (nicht gelöscht, Archive und Verknüpfungen bleiben). Nur Variablen mit dem bisherigen Standardnamen werden umbenannt, selbst vergebene Namen bleiben.
 Variablen | Auswahl der Variablen, ebenfalls die Funktion "Zeroing" (Variable wird zurückgesetzt, wenn alle Gateways offline sind).
 
 ## 2. Variablen
-Alle Variablen einer Instanz. Die Namen der Variablen des Geräts beginnen mit dem Namen des Geräts, den man am Gateway vergeben hat, sonst mit der MAC-Adresse (z. B. `aa:bb:cc:dd:ee:ff - Battery`). In der Liste "Variablen" der Instanz kann man einzelne abwählen.
+Alle Variablen einer Instanz. Die Variablen heißen standardmäßig nur nach ihrem Inhalt (z. B. "Batterie", "Fenster"). Mit dem Schalter "Gerätename vor die Variablennamen setzen" beginnen die Namen mit dem Namen des Geräts, den man am Gateway vergeben hat, sonst mit der MAC-Adresse (z. B. `aa:bb:cc:dd:ee:ff - Batterie`). In der Liste "Variablen" der Instanz kann man einzelne abwählen.
 
 ### 2.1 Variablen des Geräts
 Der Ident lautet `bthomedevice_<Feld>`, zum Beispiel `bthomedevice_battery`. Er enthält keine Nummer des Geräts am Haupt-Gateway: Wechselt man das Haupt-Gateway oder lernt das Gerät am Gateway neu an, bleiben die Variablen (und damit Verknüpfungen, Ereignisse und Archive) erhalten.

@@ -19,6 +19,9 @@ class ShellyBLUDevice extends ShellyModuleBase
         $this->RegisterPropertyString('BLUAddress', '');
         $this->RegisterPropertyString('AdditionalGateways', '[]');
         $this->RegisterPropertyInteger('NearestMaxAge', 900);
+        //Name des Geräts (bzw. MAC-Adresse) vor den Namen der Variablen: standardmäßig aus (siehe deviceNamePrefixIsOptional()). Beim Ändern
+        //benennt registerComponentVariables() die vorhandenen Variablen um, das Formular weist mit einem Hinweis darauf hin.
+        $this->RegisterPropertyBoolean('AddDeviceName', false);
         //Zuordnung der Komponenten (je Gateway) und Kanal des Geräts vom letzten Abruf: Buffer überleben keinen Neustart von Symcon,
         //ein Attribut schon. Damit kann die Instanz nach dem Start sofort Meldungen der Gateways verarbeiten (siehe ApplyChanges()).
         $this->RegisterAttributeString('BluState', '{}');
@@ -212,6 +215,18 @@ class ShellyBLUDevice extends ShellyModuleBase
     protected function identFromPath(string $componentPath): string
     {
         return parent::identFromPath((string) preg_replace('/^bthomedevice:\d+\./', 'bthomedevice.', $componentPath));
+    }
+
+    //Die Instanz hat nur dieses eine Gerät, der Name der Instanz sagt, welches es ist: Der Gerätename (bzw. die MAC-Adresse) steht nur
+    //vor den Namen der Variablen, wenn die Einstellung "Gerätename" an ist.
+    protected function deviceNamePrefixIsOptional(): bool
+    {
+        return true;
+    }
+
+    protected function channelNameSetting(): bool
+    {
+        return $this->ReadPropertyBoolean('AddDeviceName');
     }
 
     //Gespeicherte Zeilen der Liste "Variablen" (Auswahl, Zeroing) tragen noch den früheren Ident mit Nummer.

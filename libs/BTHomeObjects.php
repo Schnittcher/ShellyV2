@@ -646,7 +646,9 @@ trait BTHomeObjects
 
     //Typ, Name und Darstellung der Variable "value" eines bthomesensor:N. Rückgabe:
     //['type' => VARIABLETYPE_*, 'name' => string, 'presentation' => array]
-    protected function getBTHomeSensorVariable(string $key)
+    //$withPrefix: Name mit dem Gerätenamen (bzw. der MAC-Adresse) davor? null = so, wie es die Instanz eingestellt hat (siehe
+    //bthomeNamePrefixEnabled()). Mit true oder false gibt es den Namen der anderen Einstellung, für das Umbenennen beim Umschalten.
+    protected function getBTHomeSensorVariable(string $key, ?bool $withPrefix = null)
     {
         $configs = json_decode($this->GetBuffer('componentConfigs'), true);
         $configs = is_array($configs) ? $configs : [];
@@ -695,8 +697,8 @@ trait BTHomeObjects
             $name = $this->Translate(ucfirst(str_replace('_', ' ', $objectName)));
         }
         //Gerätename (bthomedevice mit gleicher MAC-Adresse) bzw. die MAC-Adresse als Präfix, damit die Messwerte
-        //mehrerer BLU-Geräte an einem Gateway unterscheidbar sind.
-        $prefix = $this->bthomeDevicePrefix($configs, (string) ($config['addr'] ?? ''));
+        //mehrerer BLU-Geräte an einem Gateway unterscheidbar sind. In der Instanz ShellyBLUDevice nur auf Wunsch.
+        $prefix = ($withPrefix ?? $this->bthomeNamePrefixEnabled()) ? $this->bthomeDevicePrefix($configs, (string) ($config['addr'] ?? '')) : '';
         if ($prefix != '') {
             $name = $prefix . ' - ' . $name;
         }

@@ -41,6 +41,19 @@
             "caption": "Debug: Missing Idents"
         },
         {
+            "type": "CheckBox",
+            "name": "AddDeviceName",
+            "caption": "Add device name to variable names"
+        },
+        {
+            "type": "Label",
+            "caption": "Puts the name of the device (or its MAC address) in front of the variable names, e.g. \"Living room window - Battery\". Without it the variables are just called \"Battery\"."
+        },
+        {
+            "type": "Label",
+            "caption": "Note: If you change this setting, existing variables that still have their default name are renamed when the components are read next (they are not deleted). Names you set yourself are kept."
+        },
+        {
             "type": "List",
             "name": "VariableList",
             "caption": "Variables",
