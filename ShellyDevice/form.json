@@ -129,6 +129,125 @@
             "visible": false
         },
         {
+            "type": "Label",
+            "name": "IRHint",
+            "caption": "IR remote controls on this controller. The buttons of a remote control are learned in the instance \"Shelly IR remote control\" (create it with the configurator).",
+            "visible": false
+        },
+        {
+            "type": "List",
+            "name": "IRRemotes",
+            "caption": "IR remote controls",
+            "rowCount": 5,
+            "add": false,
+            "delete": false,
+            "visible": false,
+            "columns": [
+                {
+                    "caption": "ID",
+                    "name": "ID",
+                    "width": "70px",
+                    "add": 0
+                },
+                {
+                    "caption": "Name",
+                    "name": "Name",
+                    "width": "auto",
+                    "add": ""
+                },
+                {
+                    "caption": "Type",
+                    "name": "Type",
+                    "width": "120px",
+                    "add": ""
+                },
+                {
+                    "caption": "Model",
+                    "name": "Model",
+                    "width": "150px",
+                    "add": ""
+                },
+                {
+                    "caption": "Buttons",
+                    "name": "Codes",
+                    "width": "80px",
+                    "add": 0
+                }
+            ],
+            "values": []
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "IRNewName",
+            "caption": "Name of the new remote control",
+            "visible": false
+        },
+        {
+            "type": "Select",
+            "name": "IRNewType",
+            "caption": "Type",
+            "visible": false,
+            "options": [
+                {
+                    "caption": "Not set",
+                    "value": ""
+                },
+                {
+                    "caption": "TV",
+                    "value": "tv"
+                },
+                {
+                    "caption": "Air conditioner",
+                    "value": "ac"
+                },
+                {
+                    "caption": "Fan",
+                    "value": "fan"
+                },
+                {
+                    "caption": "Light",
+                    "value": "light"
+                },
+                {
+                    "caption": "Audio",
+                    "value": "audio"
+                },
+                {
+                    "caption": "Projector",
+                    "value": "projector"
+                },
+                {
+                    "caption": "Media player",
+                    "value": "media_player"
+                },
+                {
+                    "caption": "Heater",
+                    "value": "heater"
+                }
+            ]
+        },
+        {
+            "type": "ValidationTextBox",
+            "name": "IRNewModel",
+            "caption": "Model (optional)",
+            "visible": false
+        },
+        {
+            "type": "Button",
+            "name": "IRCreateRemote",
+            "caption": "Create remote control",
+            "onClick": "echo SHY_IRAddRemote($id, $IRNewName, $IRNewType, $IRNewModel);",
+            "visible": false
+        },
+        {
+            "type": "Button",
+            "name": "IRDeleteRemote",
+            "caption": "Delete selected remote control",
+            "confirm": "The remote control and all its learned buttons are deleted from the device. Continue?",
+            "onClick": "echo SHY_IRDeleteRemote($id, (int) $IRRemotes['ID']);",
+            "visible": false
+        },
+        {
             "type": "TestCenter"
         },
         {

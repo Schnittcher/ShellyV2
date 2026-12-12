@@ -27,7 +27,8 @@
             "Unknown": "Unbekannt",
             "Shelly Configurator": "Shelly Konfigurator",
             "Name": "Name",
-            "Generation": "Generation"
+            "Generation": "Generation",
+            "IR remote control": "IR-Fernbedienung"
         }
     }
 }

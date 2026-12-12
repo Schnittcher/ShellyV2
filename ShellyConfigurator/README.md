@@ -29,6 +29,8 @@ Der Konfigurator findet alle Shellies im Netzwerk, die per MQTT auf das Topic `/
 
 **Shelly BLU-Geräte** stehen in einer eigenen Gruppe "BLU-Geräte", mit einer Zeile je MAC-Adresse. Die Zeile zeigt die MAC-Adresse (und die Gateways, an denen das Gerät angelernt ist), der Gerätetyp steht in der Spalte "Device Type". Beim Anlegen entsteht eine Instanz ShellyBLUDevice mit allen diesen Gateways; der Instanzname bekommt den Gerätetyp vor die MAC-Adresse (z. B. "Shelly BLU Button Tough 1 ZB - aa:bb:cc:dd:ee:ff"). BLU TRVs (Thermostate) hängen an genau einem Gateway und stehen deshalb bei diesem Gateway als einzelne Komponenten.
 
+**IR-Fernbedienungen** des Shelly IR Controller Gen4 stehen unter ihrem Controller, mit einer Zeile je Fernbedienung (`irdevice:<ID>` mit Name). Beim Anlegen entsteht eine Instanz ShellyIRDevice. Die einzelnen Tasten bekommen keine eigene Zeile, sie gehören zur Instanz der Fernbedienung.
+
 ## 3. Spenden
 Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 

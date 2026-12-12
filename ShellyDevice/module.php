@@ -22,6 +22,9 @@ class ShellyDevice extends ShellyModuleBase
         //Stream-Felder und -Buttons nur bei Kameras anzeigen (siehe libs/CameraStream.php)
         $Form = $this->applyCameraStreamFormVisibility($Form);
 
+        //IR-Fernbedienungen nur beim IR Controller anzeigen (siehe libs/IRManager.php)
+        $Form = $this->applyIRManagerFormVisibility($Form);
+
         return json_encode($Form);
     }
 

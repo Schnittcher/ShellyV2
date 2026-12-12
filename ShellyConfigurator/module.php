@@ -13,6 +13,7 @@ const GUID_SHELLY_DEVICE = '{86104D43-1A2F-EFA8-CB86-EBE8979F8D1A}';
 const GUID_SHELLY_XT1DEVICE = '{88774A56-2453-2EEC-24F5-BBC37D63B506}';
 const GUID_SHELLY_COMOPONENT_DEVICE = '{50980B9E-BB37-7C7A-FDBD-A823BC53C8EF}';
 const GUID_SHELLY_BLU_DEVICE = '{CA77258B-0517-49FE-AC93-562122342AED}';
+const GUID_SHELLY_IR_DEVICE = '{A919CFDB-B734-4EBB-960C-B78B55AFD8E4}';
 
 class ShellyConfigurator extends IPSModuleStrict
 {
@@ -267,6 +268,32 @@ class ShellyConfigurator extends IPSModuleStrict
                             $key = $shellyComponent['key'];
                             $cleanedPath = $this->cleanComponentPath($key);
                             $component = $cleanedPath['clean'];
+                            //IR Controller: Jede Fernbedienung (irdevice:N) bekommt eine Instanz ShellyIRDevice, die Tasten (ircode) gehören dazu.
+                            if ($component == 'irdevice') {
+                                $irDeviceID = intval($cleanedPath['number']);
+                                $irName = trim((string) ($dynamicComponentNames[$key]['name'] ?? ''));
+                                $irInstanceID = $this->getIRDeviceInstance($Shelly['ID'], $irDeviceID);
+                                $Values[] = [
+                                    'parent'                    => $idCount,
+                                    'name'                      => $irName != '' ? $key . ' (' . $irName . ')' : $key,
+                                    'MQTTTopic'                 => $irName != '' ? $key . ' (' . $irName . ')' : $key,
+                                    'InstanceName'              => $this->getInstanceName($irInstanceID),
+                                    'DeviceType'                => $this->Translate('IR remote control'),
+                                    'IPAddress'                 => '',
+                                    'App'                       => '',
+                                    'Firmware'                  => '',
+                                    'instanceID'                => $irInstanceID,
+                                    'create'                    => [
+                                        'moduleID'      => GUID_SHELLY_IR_DEVICE,
+                                        'info'          => $Shelly['ID'],
+                                        'configuration' => [
+                                            'MQTTTopic'  => $Shelly['ID'],
+                                            'IRDeviceID' => $irDeviceID,
+                                        ]
+                                    ]
+                                ];
+                                continue;
+                            }
                             if (!$this->componentDefinitionExists($component)) {
                                 continue;
                             }
@@ -693,6 +720,18 @@ class ShellyConfigurator extends IPSModuleStrict
                         return $id;
                     }
                 }
+            }
+        }
+        return 0;
+    }
+
+    //Vorhandene Instanz ShellyIRDevice für diese Fernbedienung (irdevice:N) am selben MQTT-Server/-Client, sonst 0.
+    private function getIRDeviceInstance($ShellyID, $IRDeviceID)
+    {
+        foreach (IPS_GetInstanceListByModuleID(GUID_SHELLY_IR_DEVICE) as $id) {
+            if (strtolower(IPS_GetProperty($id, 'MQTTTopic')) == strtolower($ShellyID) && (int) IPS_GetProperty($id, 'IRDeviceID') === (int) $IRDeviceID
+                && IPS_GetInstance($id)['ConnectionID'] === IPS_GetInstance($this->InstanceID)['ConnectionID']) {
+                return $id;
             }
         }
         return 0;

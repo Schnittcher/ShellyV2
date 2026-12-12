@@ -259,7 +259,7 @@ trait ComponentDefinitionHelper
     //   ]
     protected function getDynamicallyAddedComponents($Payload)
     {
-        $dynamicComponentTypes = ['boolean', 'number', 'enum', 'text', 'presencezone', 'camerazone', 'bthomedevice', 'bthomesensor', 'object'];
+        $dynamicComponentTypes = ['boolean', 'number', 'enum', 'text', 'presencezone', 'camerazone', 'bthomedevice', 'bthomesensor', 'object', 'irdevice'];
         $status = [];
         $config = [];
         if (isset($Payload['components'])) {

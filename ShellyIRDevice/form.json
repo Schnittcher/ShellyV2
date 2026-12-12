@@ -1,0 +1,338 @@
+{
+    "elements": [
+        {
+            "type": "ValidationTextBox",
+            "name": "MQTTTopic",
+            "caption": "MQTT Topic"
+        },
+        {
+            "type": "NumberSpinner",
+            "name": "IRDeviceID",
+            "caption": "ID of the remote control on the controller (irdevice:<ID>)",
+            "minimum": 200,
+            "maximum": 299
+        },
+        {
+            "type": "Select",
+            "name": "CodeVariables",
+            "caption": "Variables for the buttons",
+            "options": [
+                {
+                    "caption": "One variable per button",
+                    "value": "buttons"
+                },
+                {
+                    "caption": "One selection variable for all buttons",
+                    "value": "selection"
+                }
+            ]
+        },
+        {
+            "type": "Label",
+            "caption": "Each button is sent by clicking its variable (or by a script with RequestAction). Buttons are learned in the section \"Learn a button\" below. Buttons learned in the Shelly app appear here after reading."
+        }
+    ],
+    "actions": [
+        {
+            "type": "Label",
+            "name": "RemoteInfo",
+            "caption": ""
+        },
+        {
+            "type": "List",
+            "name": "IRCodes",
+            "caption": "Buttons",
+            "rowCount": 8,
+            "add": false,
+            "delete": false,
+            "sort": {
+                "column": "ID",
+                "direction": "ascending"
+            },
+            "columns": [
+                {
+                    "caption": "ID",
+                    "name": "ID",
+                    "width": "70px",
+                    "add": 0
+                },
+                {
+                    "caption": "Name",
+                    "name": "Name",
+                    "width": "auto",
+                    "add": ""
+                },
+                {
+                    "caption": "Function",
+                    "name": "Function",
+                    "width": "170px",
+                    "add": ""
+                },
+                {
+                    "caption": "Symbols",
+                    "name": "Symbols",
+                    "width": "80px",
+                    "add": 0
+                }
+            ],
+            "values": []
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Send selected button",
+                    "onClick": "SHY_IREmit($id, (int) $IRCodes['ID']);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Delete selected button",
+                    "confirm": "The button is deleted from the controller. Continue?",
+                    "onClick": "echo SHY_IRDeleteCode($id, (int) $IRCodes['ID']);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Read buttons",
+                    "onClick": "SHY_IRRead($id);"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Learn a button",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Enter a name (or select a function), click \"Learn button\" and then press the button on the original remote control while pointing it at the controller."
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "LearnName",
+                    "caption": "Name of the button"
+                },
+                {
+                    "type": "Select",
+                    "name": "LearnFunction",
+                    "caption": "Function (optional)",
+                    "value": "",
+                    "options": [
+                        {
+                            "caption": "None (use the name)",
+                            "value": ""
+                        },
+                        {
+                            "caption": "power_toggle",
+                            "value": "power_toggle"
+                        },
+                        {
+                            "caption": "power_on",
+                            "value": "power_on"
+                        },
+                        {
+                            "caption": "power_off",
+                            "value": "power_off"
+                        },
+                        {
+                            "caption": "volume_up",
+                            "value": "volume_up"
+                        },
+                        {
+                            "caption": "volume_down",
+                            "value": "volume_down"
+                        },
+                        {
+                            "caption": "mute",
+                            "value": "mute"
+                        },
+                        {
+                            "caption": "channel_up",
+                            "value": "channel_up"
+                        },
+                        {
+                            "caption": "channel_down",
+                            "value": "channel_down"
+                        },
+                        {
+                            "caption": "input",
+                            "value": "input"
+                        },
+                        {
+                            "caption": "digit_0",
+                            "value": "digit_0"
+                        },
+                        {
+                            "caption": "digit_1",
+                            "value": "digit_1"
+                        },
+                        {
+                            "caption": "digit_2",
+                            "value": "digit_2"
+                        },
+                        {
+                            "caption": "digit_3",
+                            "value": "digit_3"
+                        },
+                        {
+                            "caption": "digit_4",
+                            "value": "digit_4"
+                        },
+                        {
+                            "caption": "digit_5",
+                            "value": "digit_5"
+                        },
+                        {
+                            "caption": "digit_6",
+                            "value": "digit_6"
+                        },
+                        {
+                            "caption": "digit_7",
+                            "value": "digit_7"
+                        },
+                        {
+                            "caption": "digit_8",
+                            "value": "digit_8"
+                        },
+                        {
+                            "caption": "digit_9",
+                            "value": "digit_9"
+                        },
+                        {
+                            "caption": "up",
+                            "value": "up"
+                        },
+                        {
+                            "caption": "down",
+                            "value": "down"
+                        },
+                        {
+                            "caption": "left",
+                            "value": "left"
+                        },
+                        {
+                            "caption": "right",
+                            "value": "right"
+                        },
+                        {
+                            "caption": "ok",
+                            "value": "ok"
+                        },
+                        {
+                            "caption": "back",
+                            "value": "back"
+                        },
+                        {
+                            "caption": "menu",
+                            "value": "menu"
+                        },
+                        {
+                            "caption": "home",
+                            "value": "home"
+                        },
+                        {
+                            "caption": "play",
+                            "value": "play"
+                        },
+                        {
+                            "caption": "pause",
+                            "value": "pause"
+                        },
+                        {
+                            "caption": "play_pause",
+                            "value": "play_pause"
+                        },
+                        {
+                            "caption": "stop",
+                            "value": "stop"
+                        },
+                        {
+                            "caption": "next",
+                            "value": "next"
+                        },
+                        {
+                            "caption": "previous",
+                            "value": "previous"
+                        },
+                        {
+                            "caption": "mode",
+                            "value": "mode"
+                        },
+                        {
+                            "caption": "temp_up",
+                            "value": "temp_up"
+                        },
+                        {
+                            "caption": "temp_down",
+                            "value": "temp_down"
+                        },
+                        {
+                            "caption": "fan_speed",
+                            "value": "fan_speed"
+                        },
+                        {
+                            "caption": "swing",
+                            "value": "swing"
+                        },
+                        {
+                            "caption": "speed_up",
+                            "value": "speed_up"
+                        },
+                        {
+                            "caption": "speed_down",
+                            "value": "speed_down"
+                        },
+                        {
+                            "caption": "oscillate",
+                            "value": "oscillate"
+                        },
+                        {
+                            "caption": "brightness_up",
+                            "value": "brightness_up"
+                        },
+                        {
+                            "caption": "brightness_down",
+                            "value": "brightness_down"
+                        }
+                    ]
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "LearnTimeout",
+                    "caption": "Time to press the button in seconds",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "value": 15
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Button",
+                            "caption": "Learn button",
+                            "onClick": "SHY_IRLearnCode($id, $LearnName, $LearnFunction, (int) $LearnTimeout);"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Cancel",
+                            "onClick": "SHY_IRStopLearning($id);"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "name": "LearnStatus",
+                    "caption": ""
+                }
+            ]
+        },
+        {
+            "type": "Label",
+            "caption": "The IR interface of the Shelly IR Controller is marked as preview in the Shelly documentation and may still change."
+        },
+        {
+            "type": "TestCenter"
+        }
+    ],
+    "status": []
+}

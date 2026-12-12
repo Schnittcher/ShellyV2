@@ -22,7 +22,8 @@ Fachliche und technische Orientierung für das Repository `ShellyV2` (Bibliothek
 | Komponenten | `libs/components.php` | Definitionen der Variablen je Komponente (Typ, Name, Darstellung, Aktion) |
 | BLU (BTHome) | `libs/BTHomeObjects.php`, `libs/BTHomeModels.php` | Sensoren, Tasten, Modelltabelle der BLU-Geräte |
 | Modelle | `libs/ShellyModels.php` | Modellcode zu Gerätename (nur Anzeige im Konfigurator) |
-| Instanzen | `ShellyDevice/`, `ShellyComponent/`, `ShellyBLUDevice/`, `ShellyXT1Device/` | Gerät, Komponente, BLU-Gerät an mehreren Gateways, XT1-Geräte |
+| Instanzen | `ShellyDevice/`, `ShellyComponent/`, `ShellyBLUDevice/`, `ShellyIRDevice/`, `ShellyXT1Device/` | Gerät, Komponente, BLU-Gerät an mehreren Gateways, IR-Fernbedienung (Shelly IR Controller Gen4), XT1-Geräte |
+| IR Controller | `ShellyIRDevice/`, `libs/IRManager.php`, `libs/ShellyRPCWait.php` | Fernbedienungen anlegen/löschen (Formular von ShellyDevice), Tasten anlernen und senden (eigenständige Instanz), RPC mit Warten auf die Antwort |
 | Konfigurator | `ShellyConfigurator/` | Findet Geräte über `announce`, legt Instanzen an |
 | Qualität | `.style/` | StylePHP und php-cs-fixer, lokal `symcon-check --strict` |
 
@@ -34,7 +35,8 @@ Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic
 
 - Properties: `MQTTTopic`, `VariableList`, bei Komponenten `Component` und `Channel`, bei BLU `BLUAddress` und `AdditionalGateways`.
 - Variablen und Idents: `<komponente>_<Kanal>_<feld>` (zum Beispiel `switch_0_output`), BLU-Gerät in der Instanz ShellyBLUDevice `bthomedevice_<Feld>` (seit 1.1.11 ohne Nummer, vorher `bthomedevice_<N>_<Feld>`, `ApplyChanges()` stellt bestehende Variablen per `IPS_SetIdent` um) und `bthomesensor_<Objekt*100+Index>_value`. Idents dürfen sich nicht ändern, sonst gehen Archive und Skripte verloren.
-- Öffentliche Methoden: `SHY_callRPCFunction`, `SHY_requestComponentsStatus`, `SHY_KVS…`.
+- IR Controller: Properties `MQTTTopic`, `IRDeviceID` (200 bis 299), `CodeVariables` (`buttons`/`selection`), Idents `ircode_<UID ohne Bindestriche>` (ohne UID `ircode_n<ID>`), `SendCode`, `Learning`, `LastCode`; die Nummern 200 bis 299 werden am Gerät wiederverwendet, deshalb die UID im Ident. `ir:0` hat die Variable `ir_0_rawreceive` (Config `raw_receive`).
+- Öffentliche Methoden: `SHY_callRPCFunction`, `SHY_requestComponentsStatus`, `SHY_KVS…`, `SHY_IRAddRemote`, `SHY_IRDeleteRemote` (ShellyDevice), `SHY_IREmit…`, `SHY_IRLearnCode`, `SHY_IRDeleteCode`, `SHY_IRRead` (ShellyIRDevice).
 - Datenformate und Caches: Attribute `ReadState` und `BluState` (gemerkter Stand für den schnellen Start), Buffer (flüchtig, nach einem Neustart leer).
 - Migrationen: Eine neue Bibliotheksversion löst einmal einen vollständigen Abruf aus. ShellyBLUDevice stellt in `ApplyChanges()` die früheren Idents `bthomedevice_<N>_<Feld>` auf `bthomedevice_<Feld>` um (`migrateDeviceIdents()`, wiederholbar), gespeicherte Listenzeilen werden beim Lesen abgebildet (`normalizeSavedIdent()`).
 
@@ -49,7 +51,7 @@ Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic
 
 ## Bekannte Risiken und offene Fragen
 
-- Derzeit keine.
+- Shelly IR Controller Gen4: Die IR-API (`ir`, `irdevice`, `ircode`) ist bei Shelly als Vorschau gekennzeichnet und wurde nur nach der Dokumentation gebaut. Am echten Gerät zu prüfen: Ausgabe von `Shelly.GetComponents` (Config `device_id`, Status `uid`), ob die Ereignisse `code_learned`/`learning_timeout` und die Statusänderungen per MQTT ankommen (sonst reicht die Statusabfrage während des Anlernens), Fehlermeldungen bei doppeltem Namen, Wiederverwendung der Nummern.
 
 ## Pflege
 

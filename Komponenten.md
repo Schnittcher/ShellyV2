@@ -33,6 +33,7 @@ Welche Variablen eine Instanz (ShellyDevice oder ShellyComponent) anlegt, hängt
 * [Leitungsschutzschalter (CB)](#leitungsschutzschalter-cb)
 * [Shelly Cury](#shelly-cury)
 * [Shelly Camera](#shelly-camera)
+* [IR-Manager (Shelly IR Controller)](#ir-manager-shelly-ir-controller)
 * [Kamera-Bewegungszone](#kamera-bewegungszone)
 * [DALI](#dali)
 * [BLU-Gerät (BTHome)](#blu-gerät-bthome)
@@ -389,6 +390,15 @@ Kamera Bewegungsempfindlichkeit | `camera_<Kanal>_sensitivity_level` | Text |  |
 Kamera Nachtsicht | `camera_<Kanal>_nightvision_mode` | Text |  | ja, Einstellung am Gerät
 Kamera Fehler | `camera_<Kanal>_errors` | Text |  | 
 Kamera Störung | `camera_<Kanal>_fault` | Ja/Nein |  | 
+
+## IR-Manager (Shelly IR Controller)
+Einstellung "IR Rohdaten empfangen". Die Fernbedienungen und ihre Tasten stehen in der Instanz ShellyIRDevice.
+
+Komponente `ir`
+
+Variable | Ident | Typ | Einheit | Aktion
+------------ | ------------ | ------------ | ------------ | ------------
+IR Rohdaten empfangen | `ir_<Kanal>_rawreceive` | Ja/Nein |  | ja, Einstellung am Gerät
 
 ## Kamera-Bewegungszone
 Zone der Kamera mit Bewegungsstatus.

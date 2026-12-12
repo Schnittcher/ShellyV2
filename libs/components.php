@@ -2249,6 +2249,27 @@ trait Components
                 ],
             ],
         ],
+        //IR-Manager des Shelly IR Controller Gen4 (ir:0, Vorschau-API der Shelly-Doku): Die einzige Einstellung ist "raw_receive"
+        //(Config): Ist sie an, meldet das Gerät jedes empfangene IR-Signal als Rohdaten. Sie wird wie bei der Kamera aus der Config
+        //gespiegelt ('configPath'); der Name in der Definition hat keinen Unterstrich (Idents werden an Unterstrichen zerlegt).
+        //IR.SetConfig hat keinen Parameter "id" ('noId'). Die Fernbedienungen (irdevice) und Tasten (ircode) liefert die Instanz
+        //ShellyIRDevice, sie stehen hier nicht.
+        'ir' => [
+            'rawreceive' => [
+                'type'         => VARIABLETYPE_BOOLEAN,
+                'name'         => 'IR raw receive',
+                'configPath'   => 'raw_receive',
+                'noId'         => true,
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                ],
+                'action'        => [
+                    'method' => 'IR.SetConfig',
+                    'params' => ['id' => '', 'config' => ''
+                    ]
+                ],
+            ],
+        ],
         //Kamerazone (camerazone:N, ab ID 200): Status "motion" gibt es nur bei Zonen vom Typ "motion". Der Zonenname
         //aus der Config wird wie bei presencezone dem Variablennamen vorangestellt.
         'camerazone' => [

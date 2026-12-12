@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.12.2026 - Version 1.1.13 (Beta Version)
+
+### Neu
+- Shelly IR Controller Gen4: Neue Instanz "Shelly IR-Fernbedienung" (ShellyIRDevice). Der Konfigurator bietet sie für jede Fernbedienung am Controller an. Die Tasten der Original-Fernbedienung lernt man im Formular an (Name und Funktion wählen, Zeit einstellen, Taste anlernen, Original-Fernbedienung auf den Controller richten und drücken; die Anzeige zählt die Zeit herunter). Jede Taste ist eine Variable mit Schaltfläche, alternativ gibt es eine Auswahl-Variable für alle Tasten. Tasten lassen sich im Formular testen und löschen, per Skript senden (`SHY_IREmit`, `SHY_IREmitByName`, `SHY_IREmitFunction`) und anlernen (`SHY_IRLearnCode`). In der Shelly-App angelernte Tasten werden übernommen.
+- Shelly IR Controller Gen4: Im Formular der Instanz Shelly Gerät des Controllers legt man Fernbedienungen an und löscht sie (Liste "IR-Fernbedienungen", `SHY_IRAddRemote`, `SHY_IRDeleteRemote`). Die Einstellung "IR Rohdaten empfangen" (`raw_receive`) des IR-Managers steht als Variable zur Verfügung.
+- Achtung: Die IR-Schnittstelle des Controllers ist bei Shelly als Vorschau gekennzeichnet und kann sich noch ändern. Die Unterstützung wurde nach der Dokumentation gebaut und nur mit einem Simulator getestet, Rückmeldungen zum echten Gerät sind willkommen.
+
 ## 09.12.2026 - Version 1.1.12
 
 ### Neu

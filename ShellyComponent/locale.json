@@ -520,7 +520,8 @@
             "Power supply errors": "Stromversorgung Fehler",
             "Power supply fault": "Stromversorgung Störung",
             "Illuminance errors": "Beleuchtungsstärke Fehler",
-            "Illuminance fault": "Beleuchtungsstärke Störung"
+            "Illuminance fault": "Beleuchtungsstärke Störung",
+            "IR raw receive": "IR Rohdaten empfangen"
         }
     }
 }

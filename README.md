@@ -48,6 +48,7 @@ Shelly BLU-Geräte (Bluetooth) sprechen nicht selbst mit IP-Symcon, sondern übe
 * "Powered by Shelly" Geräte.
 * Welche Variablen es gibt, wird je Instanz in einer Liste ausgewählt. Komponenten, die Fehler melden, haben zusätzlich die Variablen "Fehler" (übersetzte Fehlercodes) und "Störung".
 * Shelly BLU-Geräte über ein oder mehrere Gateways: Sensoren (z. B. Kontakt, Bewegung, Temperatur, Luftfeuchtigkeit), Tasten, Drehrad, Thermostat (BLU TRV), Empfang je Gateway und das stärkste Gateway, z. B. für die Raumerkennung.
+* Shelly IR Controller Gen4: Fernbedienungen am Controller anlegen, Tasten der Original-Fernbedienung in Symcon anlernen und senden (Vorschau-Schnittstelle von Shelly).
 * Funktionen für Skripte: Aktionen über die Variablen, beliebige RPC-Aufrufe und der Key-Value-Store der Geräte (KVS).
 * Der Konfigurator findet die Shellies im Netzwerk und legt die Instanzen mit der richtigen Konfiguration an.
 
@@ -63,6 +64,8 @@ Die einzelnen Funktionen stehen bei den Instanzen unter "Enthaltene Module" und 
   * Findet die Shellies per MQTT im Netzwerk und legt sie als komplettes Gerät oder als einzelne Komponenten an.
 * [ShellyDevice](ShellyDevice/README.md)
   * Legt alle passenden Variablen eines Shellys an.
+* [ShellyIRDevice](ShellyIRDevice/README.md)
+  * Eine IR-Fernbedienung des Shelly IR Controller Gen4: Tasten im Formular anlernen und über Variablen oder Funktionen senden (Vorschau-Schnittstelle von Shelly).
 * [ShellyXT1Device](ShellyXT1Device/README.md)
   * Bindet "Powered by Shelly" Geräte ein.
 

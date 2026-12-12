@@ -9,6 +9,8 @@ require_once __DIR__ . '/ComponentDefinitionHelper.php';
 require_once __DIR__ . '/CameraStream.php';
 require_once __DIR__ . '/BTHomeObjects.php';
 require_once __DIR__ . '/ShellyKVS.php';
+require_once __DIR__ . '/ShellyRPCWait.php';
+require_once __DIR__ . '/IRManager.php';
 
 class ShellyModuleBase extends IPSModuleStrict
 {
@@ -19,6 +21,8 @@ class ShellyModuleBase extends IPSModuleStrict
     use CameraStream;
     use BTHomeObjects;
     use ShellyKVS;
+    use ShellyRPCWait;
+    use IRManager;
 
     // IDEE / TODO - Presets-Zuordnungstabelle für ALLE
     // Komponenten (noch NICHT umgesetzt, kein akuter Bedarf,
@@ -90,6 +94,8 @@ class ShellyModuleBase extends IPSModuleStrict
         $this->RegisterAttributeString('ChannelNameRelevant', '');
         //Zeilen der Liste "Variablen" vom letzten vollständigen Abruf, als Rückfall für das Formular nach einem Neustart (siehe variableListValues()).
         $this->RegisterAttributeString('VariableListCache', '[]');
+        //Fernbedienungen am IR Controller (siehe libs/IRManager.php), als Rückfall für die Liste im Formular nach einem Neustart.
+        $this->RegisterAttributeString('IRRemotes', '[]');
         $this->RegisterPropertyString('VariableList', '{}');
         $this->registerCameraStreamProperties();
         //Stand des letzten vollständigen Abrufs (Version, Konfiguration, Komponentenschlüssel): Damit muss die Instanz beim Start von
@@ -212,7 +218,12 @@ class ShellyModuleBase extends IPSModuleStrict
             }
             $reference = $Value;
             unset($reference);
-            $this->callRPCFunction($tmpComponents['action']['method'], ['id' => (int) $IdentKeyPath[1], 'config' => $config]);
+            //'noId': Methoden ohne Parameter "id" (z.B. IR.SetConfig des IR-Managers ir:0).
+            $setParams = ['config' => $config];
+            if (empty($tmpComponents['noId'])) {
+                $setParams = ['id' => (int) $IdentKeyPath[1], 'config' => $config];
+            }
+            $this->callRPCFunction($tmpComponents['action']['method'], $setParams);
             $this->requestComponentsStatus();
             return;
         }
@@ -258,6 +269,10 @@ class ShellyModuleBase extends IPSModuleStrict
 
         //Antwort auf eine KVS-Anfrage (siehe libs/ShellyKVS.php): für die wartende Funktion ablegen.
         if (isset($Buffer['Topic']) && $this->storeKVSResponse((string) $Buffer['Topic'], $this->decodeMQTTPayload($Buffer))) {
+            return '';
+        }
+        //Antwort auf einen RPC-Aufruf, der wartet (siehe libs/ShellyRPCWait.php, z.B. IR-Fernbedienung anlegen).
+        if (isset($Buffer['Topic']) && $this->storeRPCResponse((string) $Buffer['Topic'], $this->decodeMQTTPayload($Buffer))) {
             return '';
         }
         //IPSModuleStrict: "Payload" ist HEX-kodiert (siehe MQTTHelper::decodeMQTTPayload()).
@@ -667,6 +682,8 @@ class ShellyModuleBase extends IPSModuleStrict
         $statusDict = $this->mergeConfigBackedValues($statusDict, $componentConfigs);
         $this->SetBuffer('componentsList', json_encode($this->getArrayLeafKeyPaths($statusDict)));
         $this->SetBuffer('componentConfigs', json_encode($componentConfigs));
+        //IR Controller: Fernbedienungen für die Liste im Formular merken.
+        $this->rememberIRRemotes($componentConfigs);
         //BTHome: Typ (Zahl/Boolean/Text) der Sensorwerte aus dem Status merken (siehe BTHomeObjects).
         $this->SetBuffer('bthomeValueTypes', json_encode($this->collectBTHomeValueTypes($statusDict)));
         $this->SetBuffer('bthomeDeviceModels', json_encode($this->collectBTHomeDeviceModels($statusAccumulated)));

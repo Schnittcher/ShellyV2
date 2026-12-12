@@ -22,6 +22,7 @@ Shelly Modell | Hier wird das Modell des Shellies eingetragen. Wird unteranderem
 Stream-Objekte automatisch anlegen | Nur bei einer Shelly Camera: Legt die Stream-Objekte (RTSP, Hauptstream und zweiter Stream) automatisch an, sobald die IP-Adresse des Geräts bekannt ist.
 Stream-Benutzer | Nur bei einer Shelly Camera, nur nötig, wenn am Gerät die Authentifizierung aktiv ist (der Benutzer ist laut Weboberfläche der Kamera "admin").
 Stream-Passwort | Das zugehörige Passwort, wird in die Adresse der Stream-Objekte übernommen.
+IR-Fernbedienungen | Nur beim Shelly IR Controller Gen4: Liste der Fernbedienungen, die am Controller angelegt sind (ID, Name, Typ, Modell, Anzahl der Tasten). Darunter legt man mit Name, Typ und Modell eine neue Fernbedienung an ("Fernbedienung anlegen") oder löscht die markierte samt allen ihren Tasten ("Ausgewählte Fernbedienung löschen"). Die Tasten lernt man in der Instanz ShellyIRDevice an, die der Konfigurator je Fernbedienung anbietet. Die IR-Schnittstelle ist bei Shelly als Vorschau gekennzeichnet.
 
 ## 2. Variablen
 
@@ -70,6 +71,15 @@ Beispiel:
 
 `string SHY_CreateCameraStreams(integer $InstanzID);`
 Nur bei einer Shelly Camera: Legt die Stream-Objekte an bzw. aktualisiert ihre Adresse (z. B. nach geänderten Zugangsdaten), im Formular der Button "Stream-Objekte aktualisieren". Gibt einen Hinweistext zurück.
+
+### IR-Fernbedienungen (Shelly IR Controller Gen4)
+`string SHY_IRAddRemote(integer $InstanzID, string $Name, string $Type, string $Model);`
+Legt eine Fernbedienung am Controller an (`IR.AddDevice`). Typ (zum Beispiel `tv`, `ac`, `fan`) und Modell sind optional und dürfen leer sein. Gibt einen Hinweistext zurück, bei Erfolg mit der ID der neuen Fernbedienung. Die Funktion wartet bis zu 5 Sekunden auf die Antwort des Geräts.
+
+`string SHY_IRDeleteRemote(integer $InstanzID, integer $RemoteID);`
+Löscht die Fernbedienung mit allen ihren Tasten vom Controller (`IR.DeleteDevice`). Gibt einen Hinweistext zurück.
+
+Die Einstellung "IR Rohdaten empfangen" des IR-Managers (`ir:0`) steht als Variable `ir_0_rawreceive` zur Verfügung: Ist sie an, meldet das Gerät jedes empfangene IR-Signal als Rohdaten.
 
 ### KVS (Key-Value-Store des Geräts)
 Mit diesen Funktionen kann der persistente Speicher für Schlüssel/Wert-Paare auf dem Shelly gelesen und beschrieben werden (z. B. zum Austausch von Werten mit einem Shelly-Skript). Der Wert ist ein beliebiger JSON-Wert (Text, Zahl, Boolean, Array). Grenzen laut Shelly: Schlüssel höchstens 42 Zeichen, Wert höchstens 253 Zeichen, höchstens 50 Schlüssel. Die Funktionen warten bis zu 5 Sekunden auf die Antwort des Geräts.
