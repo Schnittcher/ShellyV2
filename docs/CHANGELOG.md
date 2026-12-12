@@ -1,5 +1,16 @@
 # Changelog
 
+## 13.12.2026 - Version 1.1.14 (Beta Version)
+
+### Neu
+- Shelly Konfigurator: Die Geräteliste zeigt die IP-Adresse der Geräte.
+- Shelly Konfigurator: "MQTT-Einstellungen setzen" steht in einem eigenen Bereich zum Aufklappen, mit "Erneut suchen" lädt man die Geräteliste dort neu. Die Liste zeigt jetzt IP-Adresse, App, Firmware und Generation.
+- Shelly Konfigurator: Neuer Bereich "Firmware & Einstellungen" mit allen gefundenen Geräten, dem Namen der Instanz in Symcon, der IP-Adresse, ihrer installierten Version und den verfügbaren Versionen (Stable und Beta). "Nach Updates suchen" fragt die Geräte ab. Ein Update startet man je Gerät über die Spalte "Aktion" oder für alle angehakten Geräte mit "Ausgewählte aktualisieren" (Skript: `SHY_checkFirmware`, `SHY_updateFirmware`). Beim Start wählt man Stable oder Beta, die Geräte starten dabei neu. Laufende Updates zeigt je ein Fortschrittsbalken unter der Liste.
+- Shelly Konfigurator: Je Gerät ein Popup "Einstellungen" (Zustand, Gerätename, Eco-Modus, Sichtbarkeit per mDNS, Shelly Cloud, Bluetooth, Matter, Zigbee, KNX, Modbus, Namen und Einstellungen der Kanäle, automatisches Update, LEDs der Plugs, Zeitzone, Standort, Weboberfläche, Neustart). "Instanznamen auf ausgewählte Geräte übertragen" setzt die Namen für mehrere Geräte auf einmal, "Gerätenamen auf ausgewählte Instanzen übertragen" benennt umgekehrt die Geräte-Instanzen nach dem Gerätenamen. Schlafende Batteriegeräte antworten nicht, BLU-Geräte sind nicht enthalten.
+
+### Fixes
+- Shelly Konfigurator: Fielen mehrere Geräte gleichzeitig aus der Liste, weil sie sich seit einem Tag nicht gemeldet hatten, konnten die falschen entfernt werden.
+
 ## 12.12.2026 - Version 1.1.13 (Beta Version)
 
 ### Neu

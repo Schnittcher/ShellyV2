@@ -51,6 +51,8 @@ Shelly BLU-Geräte (Bluetooth) sprechen nicht selbst mit IP-Symcon, sondern übe
 * Shelly IR Controller Gen4: Fernbedienungen am Controller anlegen, Tasten der Original-Fernbedienung in Symcon anlernen und senden (Vorschau-Schnittstelle von Shelly).
 * Funktionen für Skripte: Aktionen über die Variablen, beliebige RPC-Aufrufe und der Key-Value-Store der Geräte (KVS).
 * Der Konfigurator findet die Shellies im Netzwerk und legt die Instanzen mit der richtigen Konfiguration an.
+* Firmware-Übersicht im Konfigurator: installierte und verfügbare Versionen, Update (Stable oder Beta) je Gerät oder für mehrere ausgewählte Geräte.
+* Einstellungen der Geräte im Konfigurator: Gerätename und Kanalnamen (auch von und zu den Instanznamen), Verhalten der Kanäle (z. B. Zustand nach Stromausfall, Auto-Aus), Funktionen wie Bluetooth, Matter oder Zigbee und automatische Updates.
 
 Die einzelnen Funktionen stehen bei den Instanzen unter "Enthaltene Module" und in der README des jeweiligen Moduls.
 

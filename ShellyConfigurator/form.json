@@ -36,8 +36,7 @@
                 {
                     "caption": "IP-Address",
                     "name": "IPAddress",
-                    "width": "250px",
-                    "visible": false
+                    "width": "130px"
                 },
                 {
                     "caption": "App",
@@ -57,44 +56,599 @@
             "caption": "Battery-powered devices are asleep most of the time and are therefore often not found. Create them manually: add a \"ShellyDevice\" instance and enter the MQTT topic of the device and its model."
         },
         {
-            "type": "Label",
-            "caption": "This feature is experimental and allows you to adjust the Shellie's MQTT settings."
+            "type": "ExpansionPanel",
+            "name": "FirmwarePanel",
+            "caption": "Firmware & Settings",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Check for updates asks every device found. When starting an update you choose stable or beta, the device restarts while doing so. Sleeping battery devices do not answer."
+                },
+                {
+                    "type": "Button",
+                    "caption": "Check for updates",
+                    "onClick": "SHY_checkFirmware($id);"
+                },
+                {
+                    "type": "List",
+                    "name": "FirmwareList",
+                    "rowCount": 10,
+                    "add": false,
+                    "delete": false,
+                    "columns": [
+                        {
+                            "caption": "Selection",
+                            "name": "Selected",
+                            "width": "90px",
+                            "edit": {
+                                "type": "CheckBox"
+                            }
+                        },
+                        {
+                            "caption": "MQTT Topic",
+                            "name": "MQTTTopic",
+                            "width": "auto"
+                        },
+                        {
+                            "caption": "Device name",
+                            "name": "Name",
+                            "width": "180px"
+                        },
+                        {
+                            "caption": "Instancename",
+                            "name": "InstanceName",
+                            "width": "180px"
+                        },
+                        {
+                            "caption": "IP-Address",
+                            "name": "IPAddress",
+                            "width": "130px"
+                        },
+                        {
+                            "caption": "Device Type",
+                            "name": "DeviceType",
+                            "width": "220px"
+                        },
+                        {
+                            "caption": "Installed",
+                            "name": "Version",
+                            "width": "120px"
+                        },
+                        {
+                            "caption": "Stable",
+                            "name": "Stable",
+                            "width": "120px"
+                        },
+                        {
+                            "caption": "Beta",
+                            "name": "Beta",
+                            "width": "120px"
+                        },
+                        {
+                            "caption": "Status",
+                            "name": "State",
+                            "width": "180px"
+                        },
+                        {
+                            "caption": "Action",
+                            "name": "Action",
+                            "width": "100px",
+                            "onClick": "SHY_openUpdatePopup($id, json_encode([$FirmwareList['MQTTTopic']]));"
+                        },
+                        {
+                            "caption": "Settings",
+                            "name": "Settings",
+                            "width": "110px",
+                            "onClick": "SHY_openDeviceSettings($id, $FirmwareList['MQTTTopic']);"
+                        }
+                    ],
+                    "values": []
+                },
+                {
+                    "type": "Button",
+                    "caption": "Update selected",
+                    "onClick": [
+                        "$topics = [];",
+                        "foreach ($FirmwareList as $row) {",
+                        "    if ($row['Selected']) {",
+                        "        $topics[] = $row['MQTTTopic'];",
+                        "    }",
+                        "}",
+                        "SHY_openUpdatePopup($id, json_encode($topics));"
+                    ]
+                },
+                {
+                    "type": "Button",
+                    "caption": "Set instance names on selected devices",
+                    "confirm": "Set the instance name as device name on all selected devices?",
+                    "onClick": [
+                        "$topics = [];",
+                        "foreach ($FirmwareList as $row) {",
+                        "    if ($row['Selected']) {",
+                        "        $topics[] = $row['MQTTTopic'];",
+                        "    }",
+                        "}",
+                        "SHY_copyInstanceNames($id, json_encode($topics));"
+                    ]
+                },
+                {
+                    "type": "Button",
+                    "caption": "Set device names on selected instances",
+                    "confirm": "Rename the device instances of all selected devices to the device name?",
+                    "onClick": [
+                        "$topics = [];",
+                        "foreach ($FirmwareList as $row) {",
+                        "    if ($row['Selected']) {",
+                        "        $topics[] = $row['MQTTTopic'];",
+                        "    }",
+                        "}",
+                        "SHY_copyDeviceNames($id, json_encode($topics));"
+                    ]
+                }
+            ]
         },
         {
-            "type": "List",
-            "name": "mDNSConfigurator",
+            "type": "ExpansionPanel",
+            "name": "MQTTSettingsPanel",
             "caption": "Set MQTT settings",
-            "delete": false,
-            "columns": [
+            "items": [
                 {
-                    "caption": "Name",
-                    "name": "name",
-                    "width": "auto",
-                    "visible": true
+                    "type": "Label",
+                    "caption": "This feature is experimental and allows you to adjust the Shellie's MQTT settings."
                 },
                 {
-                    "caption": "IP-Address",
-                    "name": "IPAddress",
-                    "width": "250px",
-                    "visible": false
+                    "type": "Button",
+                    "caption": "Search again",
+                    "onClick": "SHY_refreshMdnsList($id);"
                 },
                 {
-                    "caption": "App",
-                    "name": "App",
-                    "width": "150px"
+                    "type": "List",
+                    "name": "mDNSConfigurator",
+                    "rowCount": 15,
+                    "delete": false,
+                    "columns": [
+                        {
+                            "caption": "Name",
+                            "name": "name",
+                            "width": "auto",
+                            "visible": true
+                        },
+                        {
+                            "caption": "IP-Address",
+                            "name": "IPAddress",
+                            "width": "130px"
+                        },
+                        {
+                            "caption": "App",
+                            "name": "App",
+                            "width": "150px"
+                        },
+                        {
+                            "caption": "Firmware",
+                            "name": "Firmware",
+                            "width": "250px"
+                        },
+                        {
+                            "caption": "Generation",
+                            "name": "Generation",
+                            "width": "250px"
+                        }
+                    ],
+                    "values": []
                 },
                 {
-                    "caption": "Firmware",
-                    "name": "Firmware",
-                    "width": "250px"
-                },
-                {
-                    "caption": "Generation",
-                    "name": "Generation",
-                    "width": "250px"
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "ValidationTextBox",
+                            "name": "Broker",
+                            "caption": "MQTT Broker"
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "Port",
+                            "caption": "Port"
+                        },
+                        {
+                            "type": "ValidationTextBox",
+                            "name": "Username",
+                            "caption": "MQTT Username"
+                        },
+                        {
+                            "type": "PasswordTextBox",
+                            "name": "Password",
+                            "caption": "MQTT Password"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Save",
+                            "onClick": "SHY_setMQTTSettings($id, json_encode($mDNSConfigurator), $Broker, $Port, $Username, $Password);"
+                        }
+                    ]
                 }
-            ],
-            "values": []
+            ]
+        },
+        {
+            "type": "PopupAlert",
+            "name": "DeviceSettingsPopup",
+            "visible": false,
+            "popup": {
+                "closeCaption": "Cancel",
+                "buttons": [
+                    {
+                        "caption": "Save",
+                        "onClick": [
+                            "$values = ['SettingsName' => $SettingsName, 'SettingsEco' => $SettingsEco, 'SettingsDiscoverable' => $SettingsDiscoverable, 'SettingsCloud' => $SettingsCloud, 'SettingsBluetooth' => $SettingsBluetooth, 'SettingsMatter' => $SettingsMatter, 'SettingsZigbee' => $SettingsZigbee, 'SettingsKnx' => $SettingsKnx, 'SettingsModbus' => $SettingsModbus, 'SettingsTimezone' => $SettingsTimezone, 'SettingsLatitude' => $SettingsLatitude, 'SettingsLongitude' => $SettingsLongitude, 'SettingsLed' => $SettingsLed, 'SettingsAutoUpdate' => $SettingsAutoUpdate];",
+                            "$fields = ['ChannelName', 'Ch_initial_state', 'Ch_in_mode', 'Ch_auto_on', 'Ch_auto_on_delay', 'Ch_auto_off', 'Ch_auto_off_delay', 'Ch_power_limit', 'Ch_transition_duration', 'Ch_min_brightness_on_toggle', 'Ch_maxtime_open', 'Ch_maxtime_close', 'Ch_invert_directions', 'Ch_swap_inputs', 'Ch_type', 'Ch_invert', 'Ch_enable'];",
+                            "$channels = [];",
+                            "foreach ($SettingsChannels as $row) {",
+                            "    foreach ($fields as $field) {",
+                            "        $channels[$row['Key']][$field] = $row[$field];",
+                            "    }",
+                            "}",
+                            "SHY_saveDeviceSettings($id, $SettingsTopic, json_encode($values), json_encode($channels));"
+                        ]
+                    }
+                ],
+                "items": [
+                    {
+                        "type": "Label",
+                        "name": "SettingsTitle",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Label",
+                        "name": "SettingsInfo",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Label",
+                        "name": "SettingsStatus",
+                        "caption": ""
+                    },
+                    {
+                        "type": "ValidationTextBox",
+                        "name": "SettingsTopic",
+                        "visible": false
+                    },
+                    {
+                        "type": "ValidationTextBox",
+                        "name": "SettingsIP",
+                        "visible": false
+                    },
+                    {
+                        "type": "RowLayout",
+                        "items": [
+                            {
+                                "type": "ValidationTextBox",
+                                "name": "SettingsName",
+                                "caption": "Device name",
+                                "width": "350px"
+                            },
+                            {
+                                "type": "Button",
+                                "caption": "Use instance name",
+                                "onClick": "SHY_useInstanceName($id, $SettingsTopic);"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "RowLayout",
+                        "items": [
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsEco",
+                                "caption": "Eco mode"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsDiscoverable",
+                                "caption": "Visible in the network (mDNS)"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsCloud",
+                                "caption": "Shelly Cloud"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "RowLayout",
+                        "items": [
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsBluetooth",
+                                "caption": "Bluetooth (BLU)"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsMatter",
+                                "caption": "Matter"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsZigbee",
+                                "caption": "Zigbee"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsKnx",
+                                "caption": "KNX"
+                            },
+                            {
+                                "type": "CheckBox",
+                                "name": "SettingsModbus",
+                                "caption": "Modbus"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "List",
+                        "name": "SettingsChannels",
+                        "caption": "Channel names",
+                        "rowCount": 6,
+                        "add": false,
+                        "delete": false,
+                        "columns": [
+                            {
+                                "caption": "Channel",
+                                "name": "Key",
+                                "width": "180px"
+                            },
+                            {
+                                "caption": "Name",
+                                "name": "ChannelName",
+                                "width": "auto",
+                                "edit": {
+                                    "type": "ValidationTextBox"
+                                }
+                            },
+                            {
+                                "caption": "Instancename",
+                                "name": "InstanceName",
+                                "width": "250px"
+                            },
+                            {
+                                "name": "Ch_initial_state",
+                                "caption": "Ch_initial_state",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_in_mode",
+                                "caption": "Ch_in_mode",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_auto_on",
+                                "caption": "Ch_auto_on",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_auto_on_delay",
+                                "caption": "Ch_auto_on_delay",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_auto_off",
+                                "caption": "Ch_auto_off",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_auto_off_delay",
+                                "caption": "Ch_auto_off_delay",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_power_limit",
+                                "caption": "Ch_power_limit",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_transition_duration",
+                                "caption": "Ch_transition_duration",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_min_brightness_on_toggle",
+                                "caption": "Ch_min_brightness_on_toggle",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_maxtime_open",
+                                "caption": "Ch_maxtime_open",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_maxtime_close",
+                                "caption": "Ch_maxtime_close",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_invert_directions",
+                                "caption": "Ch_invert_directions",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_swap_inputs",
+                                "caption": "Ch_swap_inputs",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_type",
+                                "caption": "Ch_type",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_invert",
+                                "caption": "Ch_invert",
+                                "width": "0px",
+                                "visible": false
+                            },
+                            {
+                                "name": "Ch_enable",
+                                "caption": "Ch_enable",
+                                "width": "0px",
+                                "visible": false
+                            }
+                        ],
+                        "values": [],
+                        "form": "return json_decode(SHY_getChannelForm($id, $SettingsTopic, $SettingsChannels['Key']), true);"
+                    },
+                    {
+                        "type": "ExpansionPanel",
+                        "caption": "More settings",
+                        "items": [
+                            {
+                                "type": "Select",
+                                "name": "SettingsAutoUpdate",
+                                "caption": "Automatic firmware update (daily at 3 a.m.)",
+                                "width": "400px",
+                                "options": [
+                                    {
+                                        "caption": "Off",
+                                        "value": "off"
+                                    },
+                                    {
+                                        "caption": "Stable",
+                                        "value": "stable"
+                                    },
+                                    {
+                                        "caption": "Beta",
+                                        "value": "beta"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "Select",
+                                "name": "SettingsLed",
+                                "caption": "LEDs of the plug",
+                                "width": "400px",
+                                "options": [
+                                    {
+                                        "caption": "Show power",
+                                        "value": "power"
+                                    },
+                                    {
+                                        "caption": "Show switch state",
+                                        "value": "switch"
+                                    },
+                                    {
+                                        "caption": "Off",
+                                        "value": "off"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "RowLayout",
+                                "items": [
+                                    {
+                                        "type": "ValidationTextBox",
+                                        "name": "SettingsTimezone",
+                                        "caption": "Time zone",
+                                        "width": "250px"
+                                    },
+                                    {
+                                        "type": "NumberSpinner",
+                                        "name": "SettingsLatitude",
+                                        "caption": "Latitude",
+                                        "digits": 5,
+                                        "minimum": -90,
+                                        "maximum": 90
+                                    },
+                                    {
+                                        "type": "NumberSpinner",
+                                        "name": "SettingsLongitude",
+                                        "caption": "Longitude",
+                                        "digits": 5,
+                                        "minimum": -180,
+                                        "maximum": 180
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "type": "RowLayout",
+                        "items": [
+                            {
+                                "type": "Button",
+                                "name": "SettingsWeb",
+                                "caption": "Open web interface",
+                                "link": true,
+                                "onClick": "echo 'http://' . $SettingsIP . '/';"
+                            },
+                            {
+                                "type": "Button",
+                                "caption": "Restart",
+                                "confirm": "Restart the device?",
+                                "onClick": "SHY_rebootDevice($id, $SettingsTopic);"
+                            }
+                        ]
+                    }
+                ],
+                "width": "900px"
+            }
+        },
+        {
+            "type": "PopupAlert",
+            "name": "UpdatePopup",
+            "visible": false,
+            "popup": {
+                "closeCaption": "Cancel",
+                "buttons": [
+                    {
+                        "caption": "Install",
+                        "onClick": "SHY_updateFirmware($id, $UpdateTopics, $UpdateStage);"
+                    }
+                ],
+                "items": [
+                    {
+                        "type": "Label",
+                        "name": "UpdateTitle",
+                        "caption": ""
+                    },
+                    {
+                        "type": "ValidationTextBox",
+                        "name": "UpdateTopics",
+                        "visible": false
+                    },
+                    {
+                        "type": "Select",
+                        "name": "UpdateStage",
+                        "caption": "Version",
+                        "width": "350px",
+                        "options": [
+                            {
+                                "caption": "Stable",
+                                "value": "stable"
+                            },
+                            {
+                                "caption": "Beta",
+                                "value": "beta"
+                            }
+                        ],
+                        "value": "stable"
+                    },
+                    {
+                        "type": "Label",
+                        "caption": "The device restarts during the update. Beta versions can contain errors."
+                    }
+                ]
+            }
         },
         {
             "type": "PopupAlert",
@@ -112,36 +666,6 @@
                     }
                 ]
             }
-        },
-        {
-            "type": "RowLayout",
-            "items": [
-                {
-                    "type": "ValidationTextBox",
-                    "name": "Broker",
-                    "caption": "MQTT Broker"
-                },
-                {
-                    "type": "NumberSpinner",
-                    "name": "Port",
-                    "caption": "Port"
-                },
-                {
-                    "type": "ValidationTextBox",
-                    "name": "Username",
-                    "caption": "MQTT Username"
-                },
-                {
-                    "type": "PasswordTextBox",
-                    "name": "Password",
-                    "caption": "MQTT Password"
-                },
-                {
-                    "type": "Button",
-                    "caption": "Save",
-                    "onClick": "SHY_setMQTTSettings($id, json_encode($mDNSConfigurator), $Broker, $Port, $Username, $Password);"
-                }
-            ]
         },
         {
             "type": "PopupAlert",

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../libs/MQTTHelper.php';
 require_once __DIR__ . '/../libs/ShellyRPCHelper.php';
+require_once __DIR__ . '/../libs/ShellyFirmware.php';
+require_once __DIR__ . '/../libs/ShellyDeviceSettings.php';
 require_once __DIR__ . '/../libs/ShellyModels.php';
 require_once __DIR__ . '/../libs/DebugHelperStrict.php';
 require_once __DIR__ . '/../libs/components.php';
@@ -24,6 +26,8 @@ class ShellyConfigurator extends IPSModuleStrict
     use BTHomeModels;
     use StrictDebugHelper;
     use ShellyRPCHelper;
+    use ShellyFirmware;
+    use ShellyDeviceSettings;
 
     public function Create(): void
     {
@@ -32,6 +36,8 @@ class ShellyConfigurator extends IPSModuleStrict
         //Der MQTT-Server/-Client wird bei IPSModuleStrict automatisch über die Kompatibilität (parentRequirements
         //in der module.json) von der Verwaltungskonsole verbunden - ConnectParent() gibt es dort nicht mehr.
         $this->RegisterAttributeString('Shellies', '{}');
+        $this->RegisterAttributeString('FirmwareStatus', '{}');
+        $this->RegisterAttributeString('FirmwareUpdates', '{}');
     }
 
     public function Destroy(): void
@@ -45,23 +51,15 @@ class ShellyConfigurator extends IPSModuleStrict
         //Never delete this line!
         parent::ApplyChanges();
 
-        $BaseTopic = 'shellies';
-
-        //Setze Filter für ReceiveData
-        //Die Shelly-ID im "src" (und damit im Antwort-Topic) macht die Antworten pro Gerät
-        //unterscheidbar, damit mehrere GetComponents-Anfragen parallel laufen können. Ein zusätzliches
-        //"dyn/" im Topic trennt die Abfrage der dynamischen Komponenten von der der Schlüsselliste (der
-        //Filter bleibt dafür unverändert, da er nur in ApplyChanges() gesetzt wird).
-        $Filter1 = preg_quote('"Topic":"' . $BaseTopic . '/getComponentsConfigurator/') . '[^"]*' . preg_quote('/rpc"');
-        $Filter2 = '"Topic":"[^"]*/announce"';
-        $this->SendDebug('Filter', '.*(' . $Filter1 . '|' . $Filter2 . ').*', 0);
-        $this->SetReceiveDataFilter('.*(' . $Filter1 . '|' . $Filter2 . ').*');
+        $this->setReceiveFilter();
     }
 
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
         $this->getShellies();
+        $this->cleanupFirmwareUpdates();
+        $this->setReceiveFilter();
         if (floatval(IPS_GetKernelVersion()) < 5.3) {
             return json_encode($Form);
         }
@@ -72,7 +70,8 @@ class ShellyConfigurator extends IPSModuleStrict
                 $position[$element['name']] = $index;
             }
         }
-        $Form['actions'][$position['mDNSConfigurator']]['values'] = $this->getFormForMdnsDevices();
+        //Diese Liste liegt in einem aufklappbaren Bereich.
+        $this->setListValues($Form['actions'], 'mDNSConfigurator', $this->getFormForMdnsDevices());
 
         $Shellies = (json_decode((string) $this->ReadAttributeString('Shellies'), true) ?: []); //$this->findShellysOnNetwork();
         $Values = [];
@@ -93,10 +92,14 @@ class ShellyConfigurator extends IPSModuleStrict
                 }
                 $deviceIDs[] = $Shelly['ID'];
             }
+            //IP-Adressen parallel zu den Komponenten abfragen, damit das Öffnen nicht länger dauert.
+            $allIDs = array_column($Shellies, 'ID');
+            $this->requestDeviceIPs($allIDs);
             //Zusätzlich (parallel) für die Namen der dynamischen Komponenten, z.B. "boolean:200 (Test)": dynamic_only inkl. Config.
             $collected = $this->collectComponents($deviceIDs);
             $componentLists = $collected['keys'];
             $dynamicComponentLists = $collected['dynamic'];
+            $ipAddresses = $this->collectDeviceIPs($allIDs, 2);
 
             //BLU-Geräte (außer Thermostaten) können an mehreren Gateways angelernt sein und bekommen deshalb eine eigene Gruppe mit
             //einer Zeile je MAC-Adresse (Instanz ShellyBLUDevice, siehe unten) - unter den Gateways erscheinen sie nicht mehr.
@@ -158,7 +161,7 @@ class ShellyConfigurator extends IPSModuleStrict
                         'MQTTTopic'             => $Shelly['ID'],
                         'InstanceName'          => $this->getInstanceName($instanceID),
                         'DeviceType'            => $DeviceType,
-                        'IPAddress'             => $Shelly['IP'],
+                        'IPAddress'             => $ipAddresses[$Shelly['ID']] ?? '',
                         'App'                   => $Shelly['App'] ?? '',
                         'Firmware'              => $Shelly['Firmware'],
                         'instanceID'            => $instanceID,
@@ -226,7 +229,7 @@ class ShellyConfigurator extends IPSModuleStrict
                         'MQTTTopic'             => $Shelly['ID'],
                         'InstanceName'          => $this->getInstanceName($instanceID),
                         'DeviceType'            => $DeviceType,
-                        'IPAddress'             => $Shelly['IP'],
+                        'IPAddress'             => $ipAddresses[$Shelly['ID']] ?? '',
                         'App'                   => $Shelly['App'] ?? '',
                         'Firmware'              => $Shelly['Firmware'],
                         'instanceID'            => $instanceID,
@@ -409,6 +412,19 @@ class ShellyConfigurator extends IPSModuleStrict
             }
             $Form['actions'][$position['Configurator']]['values'] = $Values;
         }
+        //Erst jetzt, damit die eben gelesenen IP-Adressen dabei sind.
+        $devices = $this->getFirmwareDevices();
+        $this->setListValues($Form['actions'], 'FirmwareList', $this->getFirmwareRows($devices));
+        //Unter der Liste je Gerät ein Fortschrittsbalken, sichtbar nur während eines Updates.
+        foreach ($Form['actions'] as &$element) {
+            if (($element['name'] ?? '') == 'FirmwarePanel') {
+                foreach ($devices as $device) {
+                    $element['items'][] = $this->getFirmwareProgressBar($device['ID'], $device['InstanceName'] ?: $device['ID']);
+                }
+                $element['expanded'] = count($this->activeFirmwareUpdates()) > 0;
+            }
+        }
+        unset($element);
         return json_encode($Form);
     }
 
@@ -416,18 +432,243 @@ class ShellyConfigurator extends IPSModuleStrict
     {
         $Shellies = (json_decode((string) $this->ReadAttributeString('Shellies'), true) ?: []);
 
-        foreach ($Shellies as $key => $Shelly) {
-            if ($Shelly['LastActivity'] + 86400 < time()) {
-                unset($Shellies[$key]);
-                $Shellies = array_values($Shellies);
-            }
-
-            $this->WriteAttributeString('Shellies', json_encode($Shellies));
-        }
+        //Geräte, die sich seit einem Tag nicht gemeldet haben, fallen heraus.
+        $Shellies = array_values(array_filter($Shellies, fn ($Shelly) => $Shelly['LastActivity'] + 86400 >= time()));
+        $this->WriteAttributeString('Shellies', json_encode($Shellies));
 
         if ($this->HasActiveParent()) {
             $this->sendMQTT('shellies/command', 'announce');
         }
+    }
+
+    //Button "Erneut suchen" bei den MQTT-Einstellungen.
+    public function refreshMdnsList(): void
+    {
+        //Adressen können sich geändert haben, deshalb neu auflösen.
+        $this->SetBuffer('MdnsDetails', '');
+        $this->UpdateFormField('mDNSConfigurator', 'values', json_encode($this->getFormForMdnsDevices()));
+    }
+
+    //Läuft per Timer nach dem Öffnen des Formulars: löst die noch unbekannten Geräte auf (etwa 1 Sekunde je Gerät) und
+    //trägt sie nach und nach in die Liste ein, damit das Formular nicht darauf warten muss.
+    public function loadMdnsDetails(): void
+    {
+        $details = json_decode($this->GetBuffer('MdnsDetails'), true) ?: [];
+        $hostnames = array_column($this->mdnsSearch(), 'Hostname');
+        $start = microtime(true);
+        foreach ($hostnames as $hostname) {
+            if (array_key_exists($hostname, $details)) {
+                continue;
+            }
+            //Vor dem Zeitlimit für Skripte abbrechen und im nächsten Lauf weitermachen.
+            if (microtime(true) - $start > 20) {
+                $this->RegisterOnceTimer('MdnsDetails', 'SHY_loadMdnsDetails($_IPS[\'TARGET\']);');
+                return;
+            }
+            $details[$hostname] = $this->resolveMdnsDetails($hostname);
+            $this->SetBuffer('MdnsDetails', json_encode($details));
+            $this->UpdateFormField('mDNSConfigurator', 'values', json_encode($this->getMdnsRows($hostnames, $details)));
+        }
+    }
+
+    public function checkFirmware(): void
+    {
+        if (!$this->HasActiveParent()) {
+            echo $this->Translate('The MQTT server is not active.');
+            return;
+        }
+        //Erst neu melden lassen, damit die installierten Versionen aktuell sind.
+        $this->getShellies();
+        IPS_Sleep(1000);
+
+        $this->queryFirmwareUpdates(array_column($this->getFirmwareDevices(), 'ID'));
+        $this->updateFirmwareList();
+    }
+
+    //Klick auf "Update" bzw. "Ausgewählte aktualisieren": Popup zur Wahl zwischen Stable und Beta.
+    public function openUpdatePopup(string $Topics): void
+    {
+        $devices = array_column($this->getFirmwareDevices(), null, 'ID');
+        $topics = array_values(array_intersect((array) json_decode($Topics, true), array_keys($devices)));
+        $status = $this->readFirmwareStatus();
+        $running = $this->activeFirmwareUpdates();
+
+        $options = [];
+        foreach (['stable' => 'Stable', 'beta' => 'Beta'] as $stage => $key) {
+            $available = array_values(array_filter($topics, fn ($id) => !in_array($id, $running)
+                && ($status[$id][$key] ?? '') != '' && $status[$id][$key] != $devices[$id]['Version']));
+            if (count($available) == 0) {
+                continue;
+            }
+            $detail = count($topics) == 1 ? $status[$available[0]][$key] : sprintf($this->Translate('%d devices'), count($available));
+            $options[] = ['caption' => $key . ' (' . $detail . ')', 'value' => $stage];
+        }
+        if (count($options) == 0) {
+            echo $this->Translate('No device with an available update selected.');
+            return;
+        }
+
+        $title = sprintf($this->Translate('%d devices'), count($topics));
+        if (count($topics) == 1) {
+            $device = $devices[$topics[0]];
+            $title = ($device['InstanceName'] ?: $topics[0]) . ' · ' . $this->Translate('Installed') . ': ' . $device['Version'];
+        }
+        $this->UpdateFormField('UpdateTitle', 'caption', $title);
+        $this->UpdateFormField('UpdateTopics', 'value', json_encode($topics));
+        $this->UpdateFormField('UpdateStage', 'options', json_encode($options));
+        $this->UpdateFormField('UpdateStage', 'value', $options[0]['value']);
+        $this->UpdateFormField('UpdatePopup', 'visible', true);
+    }
+
+    //$Topics: MQTT-Topics der Geräte als JSON-Liste, z.B. '["shellyplus1pm-aabbccddeeff"]'. $Stage: "stable" oder "beta".
+    public function updateFirmware(string $Topics, string $Stage): void
+    {
+        if (!$this->HasActiveParent()) {
+            echo $this->Translate('The MQTT server is not active.');
+            return;
+        }
+        $known = array_column($this->getFirmwareDevices(), 'ID');
+        $topics = array_values(array_intersect((array) json_decode($Topics, true), $known));
+        if ($this->startFirmwareUpdates($topics, $Stage) == 0) {
+            echo $this->Translate('No device with an available update selected.');
+            return;
+        }
+        foreach ($topics as $topic) {
+            $this->showFirmwareProgress($topic);
+        }
+        $this->updateFirmwareList();
+    }
+
+    //Klick auf "Öffnen" in der Spalte "Einstellungen": Stand vom Gerät lesen und das Popup zeigen.
+    public function openDeviceSettings(string $Topic): void
+    {
+        $device = $this->getFirmwareDevice($Topic);
+        $values = $device === null || !$this->HasActiveParent() ? null : $this->readSettings($Topic);
+        if ($values === null) {
+            echo $this->Translate('The device did not answer.');
+            return;
+        }
+        $ip = $this->readFirmwareStatus()[$Topic]['IP'] ?? '';
+        $info = [$this->Translate('Instancename') . ': ' . ($device['InstanceName'] ?: '-')];
+        if ($ip != '') {
+            $info[] = 'IP ' . $ip;
+        }
+
+        $this->UpdateFormField('SettingsTitle', 'caption', trim($device['DeviceType'] . ' · ' . $Topic, ' ·'));
+        $this->UpdateFormField('SettingsInfo', 'caption', implode(' · ', $info));
+        $this->UpdateFormField('SettingsTopic', 'value', $Topic);
+        $this->UpdateFormField('SettingsIP', 'value', $ip);
+        $this->UpdateFormField('SettingsWeb', 'visible', $ip != '');
+        //Was das Gerät nicht kennt, wird ausgeblendet.
+        $fields = array_merge(array_keys(self::$DEVICE_SETTINGS), ['SettingsLed', 'SettingsAutoUpdate']);
+        foreach ($fields as $field) {
+            $this->UpdateFormField($field, 'visible', array_key_exists($field, $values));
+            if (array_key_exists($field, $values)) {
+                $this->UpdateFormField($field, 'value', $values[$field]);
+            }
+        }
+        $this->UpdateFormField('SettingsStatus', 'caption', $this->readDeviceInfo($Topic));
+        $channels = $this->getChannelRows($this->readChannels($Topic), $this->getChannelInstanceNames($Topic));
+        $this->UpdateFormField('SettingsChannels', 'values', json_encode($channels));
+        $this->UpdateFormField('SettingsChannels', 'visible', count($channels) > 0);
+        $this->UpdateFormField('DeviceSettingsPopup', 'visible', true);
+    }
+
+    //Formular der Zeile in der Kanalliste (Stift), siehe "form" der Liste in der form.json.
+    public function getChannelForm(string $Topic, string $Key): string
+    {
+        return json_encode($this->buildChannelForm($Topic, $Key));
+    }
+
+    //$Values und $Channels: die Werte aus dem Popup als JSON.
+    public function saveDeviceSettings(string $Topic, string $Values, string $Channels): void
+    {
+        if ($this->getFirmwareDevice($Topic) === null) {
+            return;
+        }
+        $values = (array) json_decode($Values, true);
+        $result = $this->saveSettings($Topic, $values);
+        if ($result['error'] == '') {
+            $channelResult = $this->saveChannels($Topic, (array) json_decode($Channels, true));
+            $result = ['error' => $channelResult['error'], 'restart' => $result['restart'] || $channelResult['restart']];
+        }
+        if ($result['error'] != '') {
+            echo $result['error'];
+            return;
+        }
+        $this->storeDeviceNames([$Topic => trim((string) ($values['SettingsName'] ?? ''))]);
+        $this->updateFirmwareList();
+        if ($result['restart']) {
+            echo $this->Translate('Saved. The device has to restart to apply the change.');
+        }
+    }
+
+    //Trägt im Popup den Namen der Geräte-Instanz in das Feld "Gerätename" ein.
+    public function useInstanceName(string $Topic): void
+    {
+        $name = $this->getFirmwareInstanceNames(true)[strtolower($Topic)] ?? '';
+        if ($name == '') {
+            echo $this->Translate('There is no device instance.');
+            return;
+        }
+        $this->UpdateFormField('SettingsName', 'value', $name);
+    }
+
+    //$Topics: MQTT-Topics als JSON-Liste. Setzt bei diesen Geräten den Namen der Geräte-Instanz als Gerätenamen.
+    public function copyInstanceNames(string $Topics): void
+    {
+        $instanceNames = $this->getFirmwareInstanceNames(true);
+        $selected = array_values(array_intersect((array) json_decode($Topics, true), array_column($this->getFirmwareDevices(), 'ID')));
+        if (count($selected) == 0 || !$this->HasActiveParent()) {
+            echo $this->Translate('No device selected.');
+            return;
+        }
+        $names = [];
+        foreach ($selected as $id) {
+            if (($instanceNames[strtolower($id)] ?? '') != '') {
+                $names[$id] = $instanceNames[strtolower($id)];
+            }
+        }
+        $done = $this->writeDeviceNames($names);
+        $this->storeDeviceNames(array_intersect_key($names, array_flip($done)));
+        $this->updateFirmwareList();
+        echo sprintf($this->Translate('Name set on %d of %d selected devices. Skipped are devices without a device instance or without an answer.'), count($done), count($selected));
+    }
+
+    //$Topics: MQTT-Topics als JSON-Liste. Benennt die Geräte-Instanzen dieser Geräte nach dem Gerätenamen.
+    //Die Namen gehören dem Benutzer und liegen außerhalb dieser Instanz: nur auf seinen ausdrücklichen Befehl ändern
+    //(Button mit Rückfrage oder eigener Skriptaufruf).
+    public function copyDeviceNames(string $Topics): void
+    {
+        $instances = $this->getFirmwareInstances(true);
+        $names = array_column($this->getFirmwareDevices(), 'Name', 'ID');
+        $selected = array_values(array_intersect((array) json_decode($Topics, true), array_keys($names)));
+        if (count($selected) == 0) {
+            echo $this->Translate('No device selected.');
+            return;
+        }
+        $done = 0;
+        foreach ($selected as $id) {
+            $instanceIDs = $instances[strtolower($id)] ?? [];
+            if ($names[$id] == '' || count($instanceIDs) == 0) {
+                continue;
+            }
+            foreach ($instanceIDs as $instanceID) {
+                IPS_SetName($instanceID, $names[$id]);
+            }
+            $done++;
+        }
+        $this->updateFirmwareList();
+        echo sprintf($this->Translate('Instances renamed for %d of %d selected devices. Skipped are devices without a device name or without a device instance.'), $done, count($selected));
+    }
+
+    public function rebootDevice(string $Topic): void
+    {
+        if ($this->getFirmwareDevice($Topic) === null) {
+            return;
+        }
+        $response = $this->sendDeviceRequests([$Topic], 'Shelly.Reboot', [], 5)[$Topic] ?? null;
+        echo $response === null || isset($response['error']) ? $this->Translate('The device did not answer.') : $this->Translate('The device restarts.');
     }
 
     public function ReceiveData(string $JSONString): string
@@ -441,6 +682,10 @@ class ShellyConfigurator extends IPSModuleStrict
         $Shellies = (json_decode((string) $this->ReadAttributeString('Shellies'), true) ?: []);
 
         if (array_key_exists('Topic', $Buffer)) {
+            if ($this->handleFirmwareResponse($Buffer['Topic'], $Buffer['Payload']) || $this->handleFirmwareUpdateMessage($Buffer['Topic'], $Buffer['Payload'])) {
+                return '';
+            }
+
             //Die Shelly-ID steckt als mittleres Topic-Segment drin (aus dem "src" der Anfrage),
             //damit Antworten mehrerer parallel angefragter Geräte unterscheidbar sind.
             if (preg_match('#^shellies/getComponentsConfigurator/(dyn/)?([^/]+)/rpc$#', $Buffer['Topic'], $matches)) {
@@ -468,6 +713,7 @@ class ShellyConfigurator extends IPSModuleStrict
                             if (array_key_exists('gen', $Payload)) {
                                 $Shellies[$foundedKey]['Name'] = $Payload['name'];
                                 $Shellies[$foundedKey]['Firmware'] = $Payload['fw_id'];
+                                $Shellies[$foundedKey]['Version'] = $Payload['ver'] ?? '';
                                 $Shellies[$foundedKey]['App'] = $Payload['app'];
                             } else {
                                 $Shellies[$foundedKey]['Firmware'] = $Payload['fw_ver'];
@@ -475,6 +721,7 @@ class ShellyConfigurator extends IPSModuleStrict
                                 $Shellies[$foundedKey]['App'] = '';
                             }
                             $this->WriteAttributeString('Shellies', json_encode($Shellies));
+                            $this->finishFirmwareUpdate($MQTTTopic, (string) ($Payload['ver'] ?? ''));
                             return '';
                         }
                         $Shelly = [];
@@ -490,6 +737,7 @@ class ShellyConfigurator extends IPSModuleStrict
                         if (array_key_exists('gen', $Payload)) {
                             $Shelly['Name'] = $Payload['name'];
                             $Shelly['Firmware'] = $Payload['fw_id'];
+                            $Shelly['Version'] = $Payload['ver'] ?? '';
                             $Shelly['Gen'] = $Payload['gen'];
                             //Ohne "App" erscheint das Gerät nicht in der Liste. Meldet es sich nur einmal (z.B. beim Verbinden mit dem MQTT-Server) und
                             //antwortet nicht auf den Befehl "announce", käme sonst nie eine zweite Meldung, die sie nachträgt.
@@ -537,6 +785,139 @@ class ShellyConfigurator extends IPSModuleStrict
             $result = $this->ShellyRPCviaHTTP($IPAddress, 'Shelly.Reboot', [], $timeout = 5);
             $this->UpdateFormField('ShellyMQTTSettingsInfo', 'visible', true);
         }
+    }
+
+    //Empfangsfilter von ReceiveData, ändert sich mit den laufenden Firmware-Updates.
+    private function setReceiveFilter(): void
+    {
+        $BaseTopic = 'shellies';
+
+        //Setze Filter für ReceiveData
+        //Die Shelly-ID im "src" (und damit im Antwort-Topic) macht die Antworten pro Gerät
+        //unterscheidbar, damit mehrere GetComponents-Anfragen parallel laufen können. Ein zusätzliches
+        //"dyn/" im Topic trennt die Abfrage der dynamischen Komponenten von der der Schlüsselliste (der
+        //Filter bleibt dafür unverändert, da er nur in ApplyChanges() gesetzt wird).
+        $Filter1 = preg_quote('"Topic":"' . $BaseTopic . '/getComponentsConfigurator/') . '[^"]*' . preg_quote('/rpc"');
+        $Filter2 = '"Topic":"[^"]*/announce"';
+        $filters = [$Filter1, $Filter2];
+        //Fortschritt und Neustart der Geräte, deren Update läuft.
+        $updating = $this->activeFirmwareUpdates();
+        if (count($updating) > 0) {
+            $filters[] = '"Topic":"(' . implode('|', array_map(fn ($id) => preg_quote($id), $updating)) . ')/(events/rpc|online)"';
+        }
+        $filter = '.*(' . implode('|', $filters) . ').*';
+        $this->SendDebug('Filter', $filter, 0);
+        $this->SetReceiveDataFilter($filter);
+    }
+
+    //Setzt die Zeilen der Liste mit diesem Namen, auch wenn sie in einem Bereich (items) liegt.
+    private function setListValues(array &$elements, string $name, array $values): void
+    {
+        foreach ($elements as &$element) {
+            if (($element['name'] ?? '') == $name) {
+                $element['values'] = $values;
+            }
+            if (isset($element['items'])) {
+                $this->setListValues($element['items'], $name, $values);
+            }
+        }
+    }
+
+    //Gefundene Geräte für die Firmware-Liste.
+    private function getFirmwareDevices(): array
+    {
+        $devices = [];
+        $instanceNames = $this->getFirmwareInstanceNames();
+        foreach (json_decode($this->ReadAttributeString('Shellies'), true) ?: [] as $Shelly) {
+            $model = (string) ($Shelly['Model'] ?? '');
+            $devices[] = [
+                'ID'           => $Shelly['ID'],
+                //"Name" ist der am Gerät vergebene Name aus der "announce"-Meldung ("-" = noch keine Meldung).
+                'Name'         => ($Shelly['Name'] ?? '') == '-' ? '' : (string) ($Shelly['Name'] ?? ''),
+                'InstanceName' => $instanceNames[strtolower($Shelly['ID'])] ?? '',
+                'DeviceType'   => self::$shellyModels[$model]['Name'] ?? $model,
+                'Version'      => ($Shelly['Version'] ?? '') ?: (string) ($Shelly['Firmware'] ?? '')
+            ];
+        }
+        return $devices;
+    }
+
+    private function getFirmwareDevice(string $id): ?array
+    {
+        foreach ($this->getFirmwareDevices() as $device) {
+            if ($device['ID'] === $id) {
+                return $device;
+            }
+        }
+        return null;
+    }
+
+    //Neue Namen sofort merken, ohne auf die nächste "announce"-Meldung zu warten.
+    private function storeDeviceNames(array $names): void
+    {
+        $Shellies = json_decode($this->ReadAttributeString('Shellies'), true) ?: [];
+        foreach ($Shellies as &$Shelly) {
+            if (array_key_exists($Shelly['ID'], $names)) {
+                $Shelly['Name'] = $names[$Shelly['ID']];
+            }
+        }
+        unset($Shelly);
+        $this->WriteAttributeString('Shellies', json_encode($Shellies));
+    }
+
+    //[MQTT-Topic (klein) => [InstanzIDs]] am selben MQTT-Server/-Client. Gibt es keine Instanz für das ganze Gerät, stehen
+    //die Komponenten- und IR-Instanzen da (außer bei $deviceOnly).
+    private function getFirmwareInstances(bool $deviceOnly = false): array
+    {
+        $connectionID = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+        $instances = [];
+        $groups = [[GUID_SHELLY_DEVICE, GUID_SHELLY_XT1DEVICE]];
+        if (!$deviceOnly) {
+            $groups[] = [GUID_SHELLY_COMOPONENT_DEVICE, GUID_SHELLY_IR_DEVICE];
+        }
+        foreach ($groups as $moduleIDs) {
+            $found = [];
+            foreach ($moduleIDs as $moduleID) {
+                foreach (IPS_GetInstanceListByModuleID($moduleID) as $id) {
+                    if (IPS_GetInstance($id)['ConnectionID'] === $connectionID) {
+                        $found[strtolower(IPS_GetProperty($id, 'MQTTTopic'))][] = $id;
+                    }
+                }
+            }
+            //"+" behält die Einträge der Geräte-Instanzen.
+            $instances += $found;
+        }
+        return $instances;
+    }
+
+    //[MQTT-Topic (klein) => Instanzname], siehe getFirmwareInstances().
+    private function getFirmwareInstanceNames(bool $deviceOnly = false): array
+    {
+        return array_map(fn ($ids) => implode(', ', array_map(fn ($id) => IPS_GetName($id), $ids)), $this->getFirmwareInstances($deviceOnly));
+    }
+
+    //Instanzname des Geräts, ohne Instanz das MQTT-Topic.
+    private function getFirmwareDeviceName(string $id): string
+    {
+        return ($this->getFirmwareInstanceNames()[strtolower($id)] ?? '') ?: $id;
+    }
+
+    //[Komponenten-Schlüssel => Instanzname] der Komponenten-Instanzen eines Geräts, z.B. ['switch:0' => 'Licht Flur'].
+    private function getChannelInstanceNames(string $topic): array
+    {
+        $connectionID = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+        $names = [];
+        foreach (IPS_GetInstanceListByModuleID(GUID_SHELLY_COMOPONENT_DEVICE) as $id) {
+            if (IPS_GetInstance($id)['ConnectionID'] === $connectionID && strcasecmp(IPS_GetProperty($id, 'MQTTTopic'), $topic) == 0) {
+                $names[strtolower(IPS_GetProperty($id, 'Component')) . ':' . IPS_GetProperty($id, 'Channel')] = IPS_GetName($id);
+            }
+        }
+        return $names;
+    }
+
+    private function updateFirmwareList(): void
+    {
+        $this->UpdateFormField('FirmwareList', 'values', json_encode($this->getFirmwareRows($this->getFirmwareDevices())));
     }
 
     //Vorhandene BLU-Geräte-Instanz (ShellyBLUDevice) für diese MAC-Adresse am selben MQTT-Server/-Client, sonst 0.
@@ -747,20 +1128,43 @@ class ShellyConfigurator extends IPSModuleStrict
 
     private function getFormForMdnsDevices()
     {
-        $shellies = $this->mdnsSearch();
-        $Values = [];
-        foreach ($shellies as $key => $Shelly) {
-            $Values[] = [
-
-                'name'                    => $Shelly['Hostname'],
-                //IP wird erst beim Speichern (setMQTTSettings) aufgelöst, siehe resolveMdnsIPAddress().
-                'IPAddress'               => '',
-                'App'                     => '',
-                'Firmware'                => '',
-                'Generation'              => '',
-            ];
+        $hostnames = array_column($this->mdnsSearch(), 'Hostname');
+        $details = json_decode($this->GetBuffer('MdnsDetails'), true) ?: [];
+        if (count(array_diff($hostnames, array_keys($details))) > 0) {
+            $this->RegisterOnceTimer('MdnsDetails', 'SHY_loadMdnsDetails($_IPS[\'TARGET\']);');
         }
-        return $Values;
+        return $this->getMdnsRows($hostnames, $details);
+    }
+
+    //Zeilen der Liste "MQTT-Einstellungen setzen". $details: [Hostname => ['IPAddress' => ..., ...]] der schon aufgelösten.
+    private function getMdnsRows(array $hostnames, array $details): array
+    {
+        $rows = [];
+        foreach ($hostnames as $hostname) {
+            $rows[] = array_merge(
+                ['name' => $hostname, 'IPAddress' => '…', 'App' => '', 'Firmware' => '', 'Generation' => ''],
+                $details[$hostname] ?? []
+            );
+        }
+        return $rows;
+    }
+
+    //IP-Adresse sowie Generation, App und Version aus den TXT-Einträgen des Geräts.
+    private function resolveMdnsDetails(string $hostname): array
+    {
+        $mDNSInstanceIDs = IPS_GetInstanceListByModuleID('{780B2D48-916C-4D59-AD35-5A429B2355A5}');
+        $deviceInfo = @ZC_QueryService($mDNSInstanceIDs[0], $hostname, '_shelly._tcp', 'local.');
+        $text = [];
+        foreach ($deviceInfo[0]['TXTRecords'] ?? [] as $record) {
+            [$key, $value] = array_pad(explode('=', $record, 2), 2, '');
+            $text[$key] = $value;
+        }
+        return [
+            'IPAddress'  => $deviceInfo[0]['IPv4'][0] ?? '-',
+            'App'        => $text['app'] ?? '',
+            'Firmware'   => $text['ver'] ?? '',
+            'Generation' => $text['gen'] ?? ''
+        ];
     }
 
     //Nur der Namens-Browse (schnell, ein Aufruf für alle Geräte). Die eigentliche IP-Auflösung
