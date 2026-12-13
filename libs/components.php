@@ -1383,6 +1383,197 @@ trait Components
                 ],
             ],
         ],
+        //Adressierbare LEDs (ledstrip:0, z.B. Shelly Nolu), Felder laut Shelly-API-Doku "LedStrip", noch an keinem echten Gerät
+        //geprüft. Die Status-Felder r/g/b und bg_r/bg_g/bg_b doppeln rgb und bg_rgb und bekommen keine Variablen. "effect" und
+        //"palette" haben hier nur die Texteingabe als Rückfall: Sobald die Listen vom Gerät da sind, wird daraus eine Auswahl
+        //(siehe libs/ShellyLedStrip.php).
+        'ledstrip' => [
+            //Der Schaltzustand heißt hier "on" (nicht "output" wie bei light/rgb).
+            'on' => [
+                'type'         => VARIABLETYPE_BOOLEAN,
+                'name'         => 'State',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'on' => ''
+                    ]
+                ],
+            ],
+            'brightness' => [
+                'type'         => VARIABLETYPE_INTEGER,
+                'name'         => 'Brightness',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'SUFFIX'       => ' %',
+                    'USAGE_TYPE'   => 2
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'brightness' => ''
+                    ]
+                ],
+            ],
+            'rgb' => [
+                'type'         => VARIABLETYPE_STRING,
+                'name'         => 'Color',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_COLOR,
+                    'ENCODING'     => 0 //RGB
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'rgb' => ''
+                    ]
+                ],
+            ],
+            'bg_rgb' => [
+                'type'         => VARIABLETYPE_STRING,
+                'name'         => 'Background color',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_COLOR,
+                    'ENCODING'     => 0 //RGB
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'bg_rgb' => ''
+                    ]
+                ],
+            ],
+            'effect' => [
+                'type'         => VARIABLETYPE_STRING,
+                'name'         => 'Effect',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_INPUT,
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'effect' => ''
+                    ]
+                ],
+                'actionWithExtraVariable' => [
+                    'type'         => VARIABLETYPE_STRING,
+                    'name'         => 'Effect action',
+                    'presentation' => [
+                        'PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION,
+                        'ICON'         => 'Light',
+                        'LAYOUT'       => 1,
+                        'OPTIONS'      => '[
+                            {
+                                "Value": "NextEffect",
+                                "Caption": "Next effect",
+                                "IconActive": false,
+                                "IconValue": "",
+                                "Color": 65280
+                            },
+                            {
+                                "Value": "ResetEffect",
+                                "Caption": "Reset effect",
+                                "IconActive": false,
+                                "IconValue": "",
+                                "Color": 16753920
+                            }
+                        ]',
+                    ],
+                    'action'        => [
+                        'list'   => true,
+                        'method' => 'LedStrip.',
+                        'params' => ['id' => ''
+                        ]
+                    ],
+                ],
+            ],
+            'speed' => [
+                'type'         => VARIABLETYPE_INTEGER,
+                'name'         => 'Effect speed',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'MIN'          => 0,
+                    'MAX'          => 100,
+                    'STEP_SIZE'    => 1
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'speed' => ''
+                    ]
+                ],
+            ],
+            'intensity' => [
+                'type'         => VARIABLETYPE_INTEGER,
+                'name'         => 'Effect intensity',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'MIN'          => 0,
+                    'MAX'          => 100,
+                    'STEP_SIZE'    => 1
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'intensity' => ''
+                    ]
+                ],
+            ],
+            'palette' => [
+                'type'         => VARIABLETYPE_STRING,
+                'name'         => 'Color palette',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_INPUT,
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'palette' => ''
+                    ]
+                ],
+            ],
+            'reverse' => [
+                'type'         => VARIABLETYPE_BOOLEAN,
+                'name'         => 'Reverse effect',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                ],
+                'action'        => [
+                    'method' => 'LedStrip.Set',
+                    'params' => ['id' => '', 'reverse' => ''
+                    ]
+                ],
+            ],
+            'apower' => [
+                'type'         => VARIABLETYPE_FLOAT,
+                'name'         => 'Active power',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                    'SUFFIX'       => ' W',
+                ],
+            ],
+            //Laut Doku eine Zahl, nicht wie bei anderen Komponenten ein Objekt mit tC/tF.
+            'temperature' => [
+                'type'         => VARIABLETYPE_FLOAT,
+                'name'         => 'Temperature',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                    'SUFFIX'       => ' °C'
+                ],
+            ],
+            'errors' => [
+                'type'             => VARIABLETYPE_STRING,
+                'name'             => 'LED strip errors',
+                'alwaysCreate'     => true,
+                'resetWhenMissing' => true,
+                'presentation'     => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                ],
+            ],
+            //Störung: true, sobald 'errors' mindestens einen Eintrag hat (kein Feld des Geräts, siehe parsePayloadIntoVariables()).
+            'fault' => [
+                'type'         => VARIABLETYPE_BOOLEAN,
+                'name'         => 'LED strip fault',
+                'alwaysCreate' => true,
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                ],
+            ],
+        ],
         'blutrv' => [
             //Aktuelle Temperatur des Thermostats (laut Shelly-Doku "Current temperature", angenähert an die Raumtemperatur), nur lesbar.
             //Der Status des Thermostats kommt selten, deshalb setzt feedTrvTemperatures() den Wert aus dem BTHome-Sensor (Objekt 69, idx 1),

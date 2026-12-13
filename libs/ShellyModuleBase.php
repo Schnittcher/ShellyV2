@@ -11,6 +11,7 @@ require_once __DIR__ . '/BTHomeObjects.php';
 require_once __DIR__ . '/ShellyKVS.php';
 require_once __DIR__ . '/ShellyRPCWait.php';
 require_once __DIR__ . '/IRManager.php';
+require_once __DIR__ . '/ShellyLedStrip.php';
 
 class ShellyModuleBase extends IPSModuleStrict
 {
@@ -23,6 +24,7 @@ class ShellyModuleBase extends IPSModuleStrict
     use ShellyKVS;
     use ShellyRPCWait;
     use IRManager;
+    use ShellyLedStrip;
 
     // IDEE / TODO - Presets-Zuordnungstabelle für ALLE
     // Komponenten (noch NICHT umgesetzt, kein akuter Bedarf,
@@ -96,6 +98,8 @@ class ShellyModuleBase extends IPSModuleStrict
         $this->RegisterAttributeString('VariableListCache', '[]');
         //Fernbedienungen am IR Controller (siehe libs/IRManager.php), als Rückfall für die Liste im Formular nach einem Neustart.
         $this->RegisterAttributeString('IRRemotes', '[]');
+        //Effekte und Farbpaletten der adressierbaren LEDs (siehe libs/ShellyLedStrip.php).
+        $this->RegisterAttributeString('LedStripLists', '{}');
         $this->RegisterPropertyString('VariableList', '{}');
         $this->registerCameraStreamProperties();
         //Stand des letzten vollständigen Abrufs (Version, Konfiguration, Komponentenschlüssel): Damit muss die Instanz beim Start von
@@ -344,6 +348,8 @@ class ShellyModuleBase extends IPSModuleStrict
             if (fnmatch($this->ReadPropertyString('MQTTTopic') . '/getKeysStatus/' . $this->InstanceID . '/rpc', $Buffer['Topic'])) {
                 $this->handleKeysStatusPage($Payload);
             }
+            //Antwort auf LedStrip.ListAllEffects/ListAllPalettes (siehe libs/ShellyLedStrip.php).
+            $this->handleLedStripList((string) $Buffer['Topic'], is_array($Payload) ? $Payload : []);
             //Antwort auf die Status-Abfrage eines BLU-Geräts nach einem Tastendruck (siehe scheduleBTHomeRefresh()).
             if (fnmatch($this->ReadPropertyString('MQTTTopic') . '/getBTHomeStatus/' . $this->InstanceID . '/rpc', $Buffer['Topic'])) {
                 $statusParams = $this->bthomeStatusParams($Payload);
@@ -711,6 +717,9 @@ class ShellyModuleBase extends IPSModuleStrict
             $this->parsePayloadIntoVariables($valuesToParse);
         }
         $this->resetMissingErrorLists($allComponentsFromShelly);
+
+        //Adressierbare LEDs: Effekte und Farbpaletten für die Auswahl-Variablen holen (entkoppelt per Timer).
+        $this->scheduleLedStripLists();
 
         //Shelly muss online sein, da es sonst keine Antwort gegeben hatte, deswegen die Variable auf true setzen.
         $this->SetValue('Reachable', true);
@@ -1332,6 +1341,9 @@ class ShellyModuleBase extends IPSModuleStrict
                     $presentation = $this->bthomeButtonPresentation();
                 } elseif ($variable['CleanKeyPath'] == 'bthomedevice.dial') {
                     $presentation = $this->bthomeDialPresentation();
+                } elseif (in_array($variable['CleanKeyPath'], ['ledstrip.effect', 'ledstrip.palette'], true)) {
+                    //Auswahl mit den Effekten bzw. Paletten des Geräts, solange sie fehlen bleibt die Texteingabe.
+                    $presentation = $this->ledStripPresentation($variable['CleanKeyPath'], $variable['Channel']) ?? $presentation;
                 } elseif ($variable['CleanKeyPath'] == 'bthomesensor.last_updated_ts') {
                     //Zeitstempel eines Sensors: Sensorname voranstellen statt der Kanalnummer
                     $name = $this->getBTHomeSensorVariable('bthomesensor:' . $variable['Channel'])['name'] . ' - ' . $this->Translate($tmpComponent['name']);

@@ -337,6 +337,21 @@ trait ShellyModels
         'S4PL-00116US' => [
             'Name' => 'Shelly Plug US Gen4'
         ],
+        'S4NL-0A11EUB' => [
+            'Name' => 'Shelly Nolu Bars Gen4'
+        ],
+        'S4NL-0A11EUT' => [
+            'Name' => 'Shelly Nolu Trigon Gen4'
+        ],
+        'S4NL-0A11EUM' => [
+            'Name' => 'Shelly Nolu Mosaic Gen4'
+        ],
+        'S4NL-0A11EUH' => [
+            'Name' => 'Shelly Nolu Hexo Gen4'
+        ],
+        'S4NL-0A12EUF' => [
+            'Name' => 'Shelly Nolu Floor Gen4'
+        ],
         'S3PL-30116EU' => [
             'Name' => 'Shelly Plug PM Gen3'
         ],

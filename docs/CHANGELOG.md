@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.12.2026 - Version 1.1.15 (Beta Version)
+
+### Neu
+- Shelly Nolu (Gen4) und andere Geräte mit adressierbaren LEDs: Ein/Aus, Helligkeit, Farbe und Hintergrundfarbe, Effekt, Geschwindigkeit, Intensität, Richtung und Farbpalette, dazu "Nächster Effekt" und "Effekt zurücksetzen". Die Effekte und Paletten liest das Modul vom Gerät.
+- Shelly Konfigurator: Die Nolu-Leuchten werden mit ihrem Namen angezeigt.
+- Achtung: Die Unterstützung wurde nach der Shelly-Dokumentation gebaut und noch an keinem Gerät geprüft, Rückmeldungen sind willkommen.
+
 ## 13.12.2026 - Version 1.1.14 (Beta Version)
 
 ### Neu

@@ -39,6 +39,8 @@ Erreichbar | `Reachable` | Ja/Nein | Ist das Gerät erreichbar (online/offline).
 Ereigniskomponente | `events_0_component` | Text | Komponente des zuletzt gemeldeten Ereignisses, zum Beispiel `input:0`.
 Ereignis | `events_0_event` | Text | Zuletzt gemeldetes Ereignis, zum Beispiel `single_push`.
 
+**Adressierbare LEDs (z. B. Shelly Nolu):** Die Auswahl der Effekte und Farbpaletten liest das Modul nach jedem vollständigen Auslesen vom Gerät. Antwortet das Gerät darauf nicht, sind "Effekt" und "Farbpalette" Textfelder. Eigene Effekte aus Skripten erscheinen nach erneutem Auslesen der Komponenten. Die LEDs werden gemeinsam gesteuert, einzelne Module lassen sich nicht getrennt schalten. Die Überblendzeit und die Mikrofonempfindlichkeit setzt man per Skript, zum Beispiel `SHY_callRPCFunction(12345, 'LedStrip.Set', ['id' => 0, 'on' => true, 'transition_duration' => 2]);`. Diese Unterstützung wurde nach der Shelly-Dokumentation gebaut und noch an keinem Gerät geprüft.
+
 ## 3. Funktionen
 
 `RequestAction($VariablenID, $Value);`

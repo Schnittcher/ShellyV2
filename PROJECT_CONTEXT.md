@@ -21,6 +21,7 @@ Fachliche und technische Orientierung für das Repository `ShellyV2` (Bibliothek
 | Basisklasse | `libs/ShellyModuleBase.php` | Abrufe, Variablenliste, Aktionen, gemeinsame Logik aller Instanzen |
 | Komponenten | `libs/components.php` | Definitionen der Variablen je Komponente (Typ, Name, Darstellung, Aktion) |
 | BLU (BTHome) | `libs/BTHomeObjects.php`, `libs/BTHomeModels.php` | Sensoren, Tasten, Modelltabelle der BLU-Geräte |
+| Adressierbare LEDs | `libs/ShellyLedStrip.php` | Effekte und Farbpaletten der Komponente `ledstrip` (z. B. Shelly Nolu) vom Gerät holen und als Auswahl anbieten |
 | Modelle | `libs/ShellyModels.php` | Modellcode zu Gerätename (nur Anzeige im Konfigurator) |
 | Instanzen | `ShellyDevice/`, `ShellyComponent/`, `ShellyBLUDevice/`, `ShellyIRDevice/`, `ShellyXT1Device/` | Gerät, Komponente, BLU-Gerät an mehreren Gateways, IR-Fernbedienung (Shelly IR Controller Gen4), XT1-Geräte |
 | IR Controller | `ShellyIRDevice/`, `libs/IRManager.php`, `libs/ShellyRPCWait.php` | Fernbedienungen anlegen/löschen (Formular von ShellyDevice), Tasten anlernen und senden (eigenständige Instanz), RPC mit Warten auf die Antwort |
@@ -37,7 +38,7 @@ Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic
 - Variablen und Idents: `<komponente>_<Kanal>_<feld>` (zum Beispiel `switch_0_output`), BLU-Gerät in der Instanz ShellyBLUDevice `bthomedevice_<Feld>` (seit 1.1.11 ohne Nummer, vorher `bthomedevice_<N>_<Feld>`, `ApplyChanges()` stellt bestehende Variablen per `IPS_SetIdent` um) und `bthomesensor_<Objekt*100+Index>_value`. Idents dürfen sich nicht ändern, sonst gehen Archive und Skripte verloren.
 - IR Controller: Properties `MQTTTopic`, `IRDeviceID` (200 bis 299), `CodeVariables` (`buttons`/`selection`), Idents `ircode_<UID ohne Bindestriche>` (ohne UID `ircode_n<ID>`), `SendCode`, `Learning`, `LastCode`; die Nummern 200 bis 299 werden am Gerät wiederverwendet, deshalb die UID im Ident. `ir:0` hat die Variable `ir_0_rawreceive` (Config `raw_receive`).
 - Öffentliche Methoden: `SHY_callRPCFunction`, `SHY_requestComponentsStatus`, `SHY_KVS…`, `SHY_IRAddRemote`, `SHY_IRDeleteRemote` (ShellyDevice), `SHY_IREmit…`, `SHY_IRLearnCode`, `SHY_IRDeleteCode`, `SHY_IRRead` (ShellyIRDevice), `SHY_checkFirmware`, `SHY_updateFirmware`, `SHY_openUpdatePopup`, `SHY_refreshMdnsList`, `SHY_loadMdnsDetails` (Timer), `SHY_openDeviceSettings`, `SHY_saveDeviceSettings`, `SHY_useInstanceName`, `SHY_copyInstanceNames`, `SHY_copyDeviceNames`, `SHY_rebootDevice`, `SHY_getChannelForm` (ShellyConfigurator).
-- Datenformate und Caches: Attribute `ReadState` und `BluState` (gemerkter Stand für den schnellen Start), im Konfigurator `FirmwareStatus` (letzte Update-Suche, IP-Adressen) und `FirmwareUpdates` (laufende Updates), Buffer (flüchtig, nach einem Neustart leer).
+- Datenformate und Caches: Attribut `LedStripLists` (Effekte und Paletten je `ledstrip`-Kanal), Attribute `ReadState` und `BluState` (gemerkter Stand für den schnellen Start), im Konfigurator `FirmwareStatus` (letzte Update-Suche, IP-Adressen) und `FirmwareUpdates` (laufende Updates), Buffer (flüchtig, nach einem Neustart leer).
 - Migrationen: Eine neue Bibliotheksversion löst einmal einen vollständigen Abruf aus. ShellyBLUDevice stellt in `ApplyChanges()` die früheren Idents `bthomedevice_<N>_<Feld>` auf `bthomedevice_<Feld>` um (`migrateDeviceIdents()`, wiederholbar), gespeicherte Listenzeilen werden beim Lesen abgebildet (`normalizeSavedIdent()`).
 
 ## Prüfung und Veröffentlichung
@@ -51,6 +52,7 @@ Das Modul hängt am Symcon MQTT Server oder Client. Eine Instanz kennt ein Topic
 
 ## Bekannte Risiken und offene Fragen
 
+- Adressierbare LEDs (`ledstrip`, Shelly Nolu): nach der Dokumentation gebaut, mit Simulator geprüft. Am echten Gerät zu prüfen: Antwort von `LedStrip.ListAllEffects`/`ListAllPalettes` (Seiten, `total`), Fehlercodes, ob `NotifyStatus` `rgb`/`bg_rgb` als Liste meldet, Format von `temperature`.
 - Shelly IR Controller Gen4: Die IR-API (`ir`, `irdevice`, `ircode`) ist bei Shelly als Vorschau gekennzeichnet und wurde nur nach der Dokumentation gebaut. Am echten Gerät zu prüfen: Ausgabe von `Shelly.GetComponents` (Config `device_id`, Status `uid`), ob die Ereignisse `code_learned`/`learning_timeout` und die Statusänderungen per MQTT ankommen (sonst reicht die Statusabfrage während des Anlernens), Fehlermeldungen bei doppeltem Namen, Wiederverwendung der Nummern.
 
 ## Pflege

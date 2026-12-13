@@ -28,6 +28,7 @@ Welche Variablen eine Instanz (ShellyDevice oder ShellyComponent) anlegt, hängt
 * [RGB](#rgb)
 * [CCT](#cct)
 * [RGBCCT](#rgbcct)
+* [Adressierbare LEDs (LedStrip)](#adressierbare-leds-ledstrip)
 * [BLU TRV (Thermostat)](#blu-trv-thermostat)
 * [Schalter (Switch)](#schalter-switch)
 * [Leitungsschutzschalter (CB)](#leitungsschutzschalter-cb)
@@ -297,6 +298,27 @@ RGBCCT Farbtemperatur | `rgbcct_<Kanal>_ct` | Ganzzahl | K | ja
 RGBCCT Helligkeit | `rgbcct_<Kanal>_brightness` | Ganzzahl | % | ja (Zusatzvariable "RGBCCT Helligkeit Aktion")
 RGBCCT Wirkleistung | `rgbcct_<Kanal>_apower` | Zahl | W | 
 RGBCCT Gesamtverbrauch | `rgbcct_<Kanal>_aenergy_total` | Zahl | kWh | 
+
+## Adressierbare LEDs (LedStrip)
+Leuchten mit einzeln angesteuerten LEDs, z. B. Shelly Nolu: Farben, Effekte und Farbpaletten. Die Auswahl der Effekte und Paletten kommt vom Gerät.
+
+Komponente `ledstrip`
+
+Variable | Ident | Typ | Einheit | Aktion
+------------ | ------------ | ------------ | ------------ | ------------
+Status | `ledstrip_<Kanal>_on` | Ja/Nein |  | ja
+Helligkeit | `ledstrip_<Kanal>_brightness` | Ganzzahl | % | ja
+Farbe | `ledstrip_<Kanal>_rgb` | Text |  | ja
+Hintergrundfarbe | `ledstrip_<Kanal>_bg_rgb` | Text |  | ja
+Effekt | `ledstrip_<Kanal>_effect` | Text |  | ja (Zusatzvariable "Effektaktion")
+Effektgeschwindigkeit | `ledstrip_<Kanal>_speed` | Ganzzahl |  | ja
+Effektintensität | `ledstrip_<Kanal>_intensity` | Ganzzahl |  | ja
+Farbpalette | `ledstrip_<Kanal>_palette` | Text |  | ja
+Effekt umkehren | `ledstrip_<Kanal>_reverse` | Ja/Nein |  | ja
+Wirkleistung | `ledstrip_<Kanal>_apower` | Zahl | W | 
+Temperatur | `ledstrip_<Kanal>_temperature` | Zahl | °C | 
+LED-Streifen Fehler | `ledstrip_<Kanal>_errors` | Text |  | 
+LED-Streifen Störung | `ledstrip_<Kanal>_fault` | Ja/Nein |  | 
 
 ## BLU TRV (Thermostat)
 Thermostat am BLU Gateway: Zieltemperatur, Position, externe Temperatur, Empfang, Batterie.
