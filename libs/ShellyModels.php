@@ -234,8 +234,9 @@ trait ShellyModels
         'SPSW-002PE16EU' => [
             'Name'  => 'Shelly Pro 2 PM',
         ],
+        //Dieser Modellcode steht nicht in der Shelly-Dokumentation.
         'SPSW-202XE12UL' => [
-            'Name'  => 'Shelly Pro 2 PM (SPSW-202XE12UL - nicht in der Shelly Doku)',
+            'Name'  => 'Shelly Pro 2 PM (SPSW-202XE12UL)',
         ],
         'SPSW-202PE16EU' => [
             'Name'  => 'Shelly Pro 2PM v.1',

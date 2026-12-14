@@ -300,18 +300,19 @@ class ShellyConfigurator extends IPSModuleStrict
                             if (!$this->componentDefinitionExists($component)) {
                                 continue;
                             }
+                            $componentChannel = intval($cleanedPath['number']);
+                            $componentInstanceID = $this->getShellyComponentInstances($Shelly['ID'], $component, $componentChannel);
                             //BTHome: Die Sensoren (bthomesensor) eines BLU-Geräts werden mit der Instanz des Geräts
                             //(bthomedevice) angelegt - sie bekommen keine eigene Zeile, solange das Gerät in der Liste steht.
-                            //Der Thermostat (blutrv) behält seine eigene Zeile.
-                            if ($component == 'bthomesensor' && $this->bthomeSensorHasDeviceRow($key, $bthomeDeviceKeys, $dynamicComponentNames)) {
+                            //Der Thermostat (blutrv) behält seine eigene Zeile. Eine schon vorhandene Komponenten-Instanz bleibt
+                            //dagegen bei ihrem Gateway stehen, sonst gälte sie als nicht gefunden.
+                            if ($componentInstanceID == 0 && $component == 'bthomesensor' && $this->bthomeSensorHasDeviceRow($key, $bthomeDeviceKeys, $dynamicComponentNames)) {
                                 continue;
                             }
                             //BLU-Geräte stehen in der Gruppe "BLU-Geräte", nicht unter dem Gateway.
-                            if ($component == 'bthomedevice' && in_array($key, $bluDeviceKeys[$Shelly['ID']] ?? [], true)) {
+                            if ($componentInstanceID == 0 && $component == 'bthomedevice' && in_array($key, $bluDeviceKeys[$Shelly['ID']] ?? [], true)) {
                                 continue;
                             }
-                            $componentChannel = intval($cleanedPath['number']);
-                            $componentInstanceID = $this->getShellyComponentInstances($Shelly['ID'], $component, $componentChannel);
 
                             $displayName = $key;
                             $instanceDisplayName = $key;
@@ -410,8 +411,9 @@ class ShellyConfigurator extends IPSModuleStrict
                     ];
                 }
             }
-            $Form['actions'][$position['Configurator']]['values'] = $Values;
         }
+        $Values = array_merge($Values, $this->getUnlistedInstanceRows(array_column($Values, 'instanceID'), $idCount));
+        $Form['actions'][$position['Configurator']]['values'] = $Values;
         //Erst jetzt, damit die eben gelesenen IP-Adressen dabei sind.
         $devices = $this->getFirmwareDevices();
         $this->setListValues($Form['actions'], 'FirmwareList', $this->getFirmwareRows($devices));
@@ -1116,6 +1118,54 @@ class ShellyConfigurator extends IPSModuleStrict
             }
         }
         return 0;
+    }
+
+    //Zeilen für die Instanzen am selben MQTT-Server/-Client, die noch in keiner Zeile stehen (Gerät nicht gefunden oder doppelt
+    //angelegt). Ohne "create" stellt die Konsole sie rot dar.
+    private function getUnlistedInstanceRows(array $listedIDs, int $idCount): array
+    {
+        $connectionID = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+        if ($connectionID == 0) {
+            return [];
+        }
+        $rows = [];
+        foreach ([GUID_SHELLY_DEVICE, GUID_SHELLY_XT1DEVICE, GUID_SHELLY_COMOPONENT_DEVICE, GUID_SHELLY_BLU_DEVICE, GUID_SHELLY_IR_DEVICE] as $moduleID) {
+            foreach (IPS_GetInstanceListByModuleID($moduleID) as $id) {
+                if (in_array($id, $listedIDs, true) || IPS_GetInstance($id)['ConnectionID'] !== $connectionID) {
+                    continue;
+                }
+                $topic = (string) IPS_GetProperty($id, 'MQTTTopic');
+                $deviceType = '';
+                switch ($moduleID) {
+                    case GUID_SHELLY_DEVICE:
+                        $model = (string) IPS_GetProperty($id, 'ModelID');
+                        $deviceType = self::$shellyModels[$model]['Name'] ?? $model;
+                        break;
+                    case GUID_SHELLY_COMOPONENT_DEVICE:
+                        $topic = implode(' - ', array_filter([$topic, IPS_GetProperty($id, 'Component') . ':' . IPS_GetProperty($id, 'Channel')]));
+                        break;
+                    case GUID_SHELLY_BLU_DEVICE:
+                        $topic = implode(' - ', array_filter([IPS_GetProperty($id, 'BLUAddress'), $topic]));
+                        break;
+                    case GUID_SHELLY_IR_DEVICE:
+                        $topic = implode(' - ', array_filter([$topic, 'irdevice:' . IPS_GetProperty($id, 'IRDeviceID')]));
+                        $deviceType = $this->Translate('IR remote control');
+                        break;
+                }
+                $rows[] = [
+                    'id'           => ++$idCount,
+                    'name'         => $topic,
+                    'MQTTTopic'    => $topic,
+                    'InstanceName' => $this->getInstanceName($id),
+                    'DeviceType'   => $deviceType,
+                    'IPAddress'    => '',
+                    'App'          => '',
+                    'Firmware'     => '',
+                    'instanceID'   => $id,
+                ];
+            }
+        }
+        return $rows;
     }
 
     private function getInstanceName($ID)

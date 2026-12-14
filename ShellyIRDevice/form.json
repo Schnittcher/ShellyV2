@@ -123,175 +123,175 @@
                             "value": ""
                         },
                         {
-                            "caption": "power_toggle",
+                            "caption": "Power on/off",
                             "value": "power_toggle"
                         },
                         {
-                            "caption": "power_on",
+                            "caption": "Power on",
                             "value": "power_on"
                         },
                         {
-                            "caption": "power_off",
+                            "caption": "Power off",
                             "value": "power_off"
                         },
                         {
-                            "caption": "volume_up",
+                            "caption": "Volume up",
                             "value": "volume_up"
                         },
                         {
-                            "caption": "volume_down",
+                            "caption": "Volume down",
                             "value": "volume_down"
                         },
                         {
-                            "caption": "mute",
+                            "caption": "Mute",
                             "value": "mute"
                         },
                         {
-                            "caption": "channel_up",
+                            "caption": "Channel up",
                             "value": "channel_up"
                         },
                         {
-                            "caption": "channel_down",
+                            "caption": "Channel down",
                             "value": "channel_down"
                         },
                         {
-                            "caption": "input",
+                            "caption": "Input source",
                             "value": "input"
                         },
                         {
-                            "caption": "digit_0",
+                            "caption": "Digit 0",
                             "value": "digit_0"
                         },
                         {
-                            "caption": "digit_1",
+                            "caption": "Digit 1",
                             "value": "digit_1"
                         },
                         {
-                            "caption": "digit_2",
+                            "caption": "Digit 2",
                             "value": "digit_2"
                         },
                         {
-                            "caption": "digit_3",
+                            "caption": "Digit 3",
                             "value": "digit_3"
                         },
                         {
-                            "caption": "digit_4",
+                            "caption": "Digit 4",
                             "value": "digit_4"
                         },
                         {
-                            "caption": "digit_5",
+                            "caption": "Digit 5",
                             "value": "digit_5"
                         },
                         {
-                            "caption": "digit_6",
+                            "caption": "Digit 6",
                             "value": "digit_6"
                         },
                         {
-                            "caption": "digit_7",
+                            "caption": "Digit 7",
                             "value": "digit_7"
                         },
                         {
-                            "caption": "digit_8",
+                            "caption": "Digit 8",
                             "value": "digit_8"
                         },
                         {
-                            "caption": "digit_9",
+                            "caption": "Digit 9",
                             "value": "digit_9"
                         },
                         {
-                            "caption": "up",
+                            "caption": "Up",
                             "value": "up"
                         },
                         {
-                            "caption": "down",
+                            "caption": "Down",
                             "value": "down"
                         },
                         {
-                            "caption": "left",
+                            "caption": "Left",
                             "value": "left"
                         },
                         {
-                            "caption": "right",
+                            "caption": "Right",
                             "value": "right"
                         },
                         {
-                            "caption": "ok",
+                            "caption": "OK",
                             "value": "ok"
                         },
                         {
-                            "caption": "back",
+                            "caption": "Back",
                             "value": "back"
                         },
                         {
-                            "caption": "menu",
+                            "caption": "Menu",
                             "value": "menu"
                         },
                         {
-                            "caption": "home",
+                            "caption": "Home",
                             "value": "home"
                         },
                         {
-                            "caption": "play",
+                            "caption": "Play",
                             "value": "play"
                         },
                         {
-                            "caption": "pause",
+                            "caption": "Pause",
                             "value": "pause"
                         },
                         {
-                            "caption": "play_pause",
+                            "caption": "Play/Pause",
                             "value": "play_pause"
                         },
                         {
-                            "caption": "stop",
+                            "caption": "Stop",
                             "value": "stop"
                         },
                         {
-                            "caption": "next",
+                            "caption": "Next",
                             "value": "next"
                         },
                         {
-                            "caption": "previous",
+                            "caption": "Previous",
                             "value": "previous"
                         },
                         {
-                            "caption": "mode",
+                            "caption": "Mode",
                             "value": "mode"
                         },
                         {
-                            "caption": "temp_up",
+                            "caption": "Temperature up",
                             "value": "temp_up"
                         },
                         {
-                            "caption": "temp_down",
+                            "caption": "Temperature down",
                             "value": "temp_down"
                         },
                         {
-                            "caption": "fan_speed",
+                            "caption": "Fan speed",
                             "value": "fan_speed"
                         },
                         {
-                            "caption": "swing",
+                            "caption": "Swing",
                             "value": "swing"
                         },
                         {
-                            "caption": "speed_up",
+                            "caption": "Speed up",
                             "value": "speed_up"
                         },
                         {
-                            "caption": "speed_down",
+                            "caption": "Speed down",
                             "value": "speed_down"
                         },
                         {
-                            "caption": "oscillate",
+                            "caption": "Oscillate",
                             "value": "oscillate"
                         },
                         {
-                            "caption": "brightness_up",
+                            "caption": "Brightness up",
                             "value": "brightness_up"
                         },
                         {
-                            "caption": "brightness_down",
+                            "caption": "Brightness down",
                             "value": "brightness_down"
                         }
                     ]

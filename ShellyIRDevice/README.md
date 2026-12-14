@@ -26,7 +26,7 @@ Variablen für die Tasten | "Eine Variable je Taste" (Standard): Jede Taste hat 
 Im unteren Teil des Formulars stehen die Liste der Tasten (Name, Funktion, Anzahl der Symbole), "Ausgewählte Taste senden" zum Testen, "Ausgewählte Taste löschen" und "Tasten lesen".
 
 ## 2. Tasten anlernen
-1. Im Abschnitt "Taste anlernen" einen **Namen** eingeben (zum Beispiel "Lauter") und optional eine **Funktion** wählen (zum Beispiel `volume_up`). Die Funktion ist eine Kennung für die Art der Taste. Ohne Namen gilt die Funktion als Name. Der Name muss bei einer Fernbedienung eindeutig sein.
+1. Im Abschnitt "Taste anlernen" einen **Namen** eingeben (zum Beispiel "Lauter") und optional eine **Funktion** wählen (zum Beispiel "Lauter"). Die Funktion ist eine Kennung für die Art der Taste, in der Tastenliste und in Skripten steht sie als technischer Wert (zum Beispiel `volume_up`). Ohne Namen gilt die Funktion als Name. Der Name muss bei einer Fernbedienung eindeutig sein.
 2. Die **Zeit zum Drücken** einstellen (1 bis 30 Sekunden, Standard 15) und auf "Taste anlernen" klicken.
 3. Die Original-Fernbedienung auf den Controller richten und die Taste drücken. Die Anzeige im Formular zählt die Zeit herunter und meldet danach "Die Taste wurde angelernt" oder "Es wurde kein Signal empfangen". "Abbrechen" beendet das Anlernen vorzeitig.
 
@@ -59,6 +59,8 @@ Sendet die erste Taste mit dieser Funktion, zum Beispiel `volume_up`.
 
 `SHY_IRLearnCode(integer $InstanzID, string $Name, string $Function, integer $Timeout);`
 Startet das Anlernen einer Taste wie im Formular. Das Ergebnis erscheint im Formular, wenn es offen ist; sonst am Variablen `Learning` und in der Liste der Tasten.
+
+Werte für `$Function` (oder leer): `power_toggle`, `power_on`, `power_off`, `volume_up`, `volume_down`, `mute`, `channel_up`, `channel_down`, `input`, `digit_0` bis `digit_9`, `up`, `down`, `left`, `right`, `ok`, `back`, `menu`, `home`, `play`, `pause`, `play_pause`, `stop`, `next`, `previous`, `mode`, `temp_up`, `temp_down`, `fan_speed`, `swing`, `speed_up`, `speed_down`, `oscillate`, `brightness_up`, `brightness_down`.
 
 `SHY_IRStopLearning(integer $InstanzID);`
 Bricht das Anlernen ab.

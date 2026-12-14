@@ -1,5 +1,14 @@
 # Changelog
 
+## 14.12.2026 - Version 1.1.16 (Beta Version)
+
+### Neu
+- Shelly Konfigurator: Instanzen, zu denen kein Gerät gefunden wurde, stehen jetzt in der Liste und sind rot markiert. Bei schlafenden Batteriegeräten ist das normal.
+
+### Fixes
+- Shelly IR-Fernbedienung: Die Funktionsauswahl zeigt lesbare Namen (zum Beispiel "Lauter" statt "volume_up").
+- Shelly Konfigurator: Der Shelly Pro 2 PM (SPSW-202XE12UL) wird ohne deutschen Zusatz angezeigt, und die Fehlermeldung beim Setzen der MQTT-Einstellungen ist übersetzt.
+
 ## 13.12.2026 - Version 1.1.15 (Beta Version)
 
 ### Neu

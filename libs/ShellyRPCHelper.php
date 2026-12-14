@@ -28,7 +28,7 @@ trait ShellyRPCHelper
         if ($response === false) {
             $error = curl_error($ch);
             curl_close($ch);
-            throw new Exception('Shelly RPC Fehler: ' . $error);
+            throw new Exception($this->Translate('Shelly RPC error') . ': ' . $error);
         }
 
         curl_close($ch);
