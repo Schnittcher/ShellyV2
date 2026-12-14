@@ -23,7 +23,7 @@ Idealerweise wird die Instanz über den Konfigurator angelegt (Gruppe "BLU-Gerä
 
 Feld | Beschreibung
 ------------ | ----------------
-Haupt-Gateway (MQTT Topic) | Das Topic des Gateways, von dem die Komponenten des Geräts gelesen werden. Das Gerät muss an diesem Gateway angelernt sein. Das Haupt-Gateway muss beim Auslesen der Komponenten antworten, sonst werden die Gateways nicht zusammengeführt: Am besten das zuverlässigste nehmen. Es muss nicht das mit dem stärksten Empfang sein.
+Haupt-Gateway (MQTT Topic) | Das Topic des Gateways, von dem die Komponenten des Geräts gelesen werden. Liefert das Haupt-Gateway das Gerät nicht (nicht erreichbar oder dort nicht angelernt), nimmt die Instanz das erste der weiteren Gateways, das es kennt. Am besten trotzdem das zuverlässigste eintragen: Name des Geräts und Angaben zu unbekannten Sensoren kommen von ihm. Es muss nicht das mit dem stärksten Empfang sein.
 MAC-Adresse des BLU-Geräts | MAC-Adresse des BLU-Geräts, z. B. `aa:bb:cc:dd:ee:ff` (Groß-/Kleinschreibung egal).
 Weitere Gateways | Alle weiteren Gateways (MQTT Topics), an denen dasselbe Gerät angelernt ist. Alle Gateways müssen mit demselben MQTT Server/Client verbunden sein.
 Stärkstes Gateway: maximales Alter | Ein Gateway zählt für "Stärkstes Gateway" nur, wenn es das Gerät in dieser Zeit (Sekunden) gehört hat.
@@ -92,6 +92,7 @@ Windrichtung (Text) | `wind_direction_text` | Text | Die Windrichtung als Himmel
 
 ### 2.5 Variablen der Instanz (mehrere Gateways)
 Beim Zusammenführen der Gateways gilt:
+* Gerät: Es zählt das Haupt-Gateway. Liefert es das Gerät nicht, das erste weitere Gateway, das es kennt. Sobald das Haupt-Gateway das Gerät wieder liefert, gilt wieder dieses; die Variablen bleiben dieselben.
 * Messwerte: der Wert mit dem neuesten Zeitstempel (`last_updated_ts`) aller Gateways.
 * Tastendruck: von jedem Gateway; derselbe Druck, den zwei Gateways kurz nacheinander melden, wird nur einmal gezählt.
 

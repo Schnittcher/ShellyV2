@@ -7,8 +7,9 @@ require_once __DIR__ . '/../libs/ShellyModuleBase.php';
 //Das Gerät wird über seine MAC-Adresse erkannt (am Gateway hat es je Gateway eine andere Komponentennummer). Die Instanz
 //fragt alle Gateways ab und führt die Ergebnisse zusammen: Messwerte vom Gateway mit dem neuesten Zeitstempel, der Tastendruck
 //von jedem Gateway (doppelte Meldungen derselben Taste werden verworfen), RSSI und "zuletzt gehört" je Gateway sowie das
-//Gateway mit dem stärksten Signal ("Stärkstes Gateway", z.B. zur Raumerkennung). Die Nummerierung (Idents) kommt vom
-//Haupt-Gateway (Property MQTTTopic); danach läuft alles über die Basisklasse wie bei einer einzelnen bthomedevice-Instanz.
+//Gateway mit dem stärksten Signal ("Stärkstes Gateway", z.B. zur Raumerkennung). Die Komponentennummer kommt vom
+//Haupt-Gateway (Property MQTTTopic), liefert es das Gerät nicht, vom ersten weiteren Gateway, das es kennt (die Idents enthalten
+//die Nummer nicht). Danach läuft alles über die Basisklasse wie bei einer einzelnen bthomedevice-Instanz.
 class ShellyBLUDevice extends ShellyModuleBase
 {
     public function Create(): void
@@ -114,15 +115,18 @@ class ShellyBLUDevice extends ShellyModuleBase
             return '';
         }
         $rest = substr($topic, strlen($gateway));
+        $text = $this->decodeMQTTPayload($Buffer);
+        //Meldungen der Gateways im Debug zeigen, die Nutzlast als Text (im Datenfluss ist sie hex-kodiert).
+        $this->SendDebug($topic, $text, 0);
 
         //Antwort auf eine KVS-Anfrage an das Haupt-Gateway (siehe libs/ShellyKVS.php).
         if (strpos($rest, '/kvs/') === 0) {
-            $this->storeKVSResponse($topic, $this->decodeMQTTPayload($Buffer));
+            $this->storeKVSResponse($topic, $text);
             return '';
         }
 
         if ($rest == '/online') {
-            $this->handleOnline($gateway, json_decode($this->decodeMQTTPayload($Buffer), true));
+            $this->handleOnline($gateway, json_decode($text, true));
             return '';
         }
         //Antwort auf BTHome.GetObjectInfos kommt vom Haupt-Gateway und wird von der Basisklasse verarbeitet.
@@ -130,7 +134,7 @@ class ShellyBLUDevice extends ShellyModuleBase
             return $gateway === $this->gateways()[0] ? parent::ReceiveData($JSONString) : '';
         }
 
-        $Payload = json_decode($this->decodeMQTTPayload($Buffer), true);
+        $Payload = json_decode($text, true);
         if (!is_array($Payload)) {
             return '';
         }
@@ -378,29 +382,33 @@ class ShellyBLUDevice extends ShellyModuleBase
     }
 
     //Führt die Ergebnisse aller Gateways zusammen und gibt sie in der Form eines einzelnen Gateways an die Basisklasse:
-    //Komponenten und Nummern vom Haupt-Gateway, je Messwert der neueste Status aller Gateways.
+    //Gerät und Nummer vom führenden Gateway, je Messwert der neueste Status aller Gateways. Führend ist das Haupt-Gateway;
+    //liefert es das Gerät nicht (nicht erreichbar, noch ohne Antwort oder dort nicht angelernt), das erste weitere Gateway, das
+    //es kennt. Antwortet das Haupt-Gateway später, wird neu zusammengeführt und es führt wieder.
     private function mergeAndApply(): void
     {
         $gateways = $this->gateways();
         $data = json_decode($this->GetBuffer('bluData'), true);
         $data = is_array($data) ? $data : [];
-        $main = $gateways[0] ?? '';
-        if (!isset($data[$main])) {
-            return;
-        }
-        $mainEntries = $data[$main];
-        $mainDevice = null;
-        foreach ($mainEntries as $entry) {
-            if (strpos((string) $entry['key'], 'bthomedevice:') === 0) {
-                $mainDevice = $entry;
-                break;
+        $leading = '';
+        $leadingDevice = [];
+        foreach ($gateways as $gateway) {
+            foreach ($data[$gateway] ?? [] as $entry) {
+                if (strpos((string) $entry['key'], 'bthomedevice:') === 0) {
+                    $leading = $gateway;
+                    $leadingDevice = $entry;
+                    break 2;
+                }
             }
         }
-        if ($mainDevice === null) {
-            $this->SendDebug('mergeAndApply', 'Das Gerät ' . $this->bluAddress() . ' ist am Haupt-Gateway ' . $main . ' nicht angelernt.', 0);
+        if ($leading === '') {
+            $this->SendDebug('mergeAndApply', 'Das Gerät ' . $this->bluAddress() . ' ist an keinem Gateway angelernt, das geantwortet hat: ' . implode(', ', array_keys($data)), 0);
             return;
         }
-        $this->SetBuffer('bluChannel', (string) substr((string) $mainDevice['key'], strlen('bthomedevice:')));
+        if ($leading !== $gateways[0]) {
+            $this->SendDebug('mergeAndApply', 'Das Haupt-Gateway ' . $gateways[0] . ' liefert das Gerät nicht, verwendet wird ' . $leading . '.', 0);
+        }
+        $this->SetBuffer('bluChannel', (string) substr((string) $leadingDevice['key'], strlen('bthomedevice:')));
 
         //Je Gateway: Gerät und Sensoren (Sensoren über obj_id und idx zugeordnet).
         $deviceOf = [];
@@ -422,16 +430,16 @@ class ShellyBLUDevice extends ShellyModuleBase
         }
         $this->SetBuffer('bluGwState', json_encode($state));
 
-        //Gerät: Nummer vom Haupt-Gateway, Status vom Gateway mit dem neuesten Zeitstempel (RSSI vom stärksten Gateway).
+        //Gerät: Nummer vom führenden Gateway, Status vom Gateway mit dem neuesten Zeitstempel (RSSI vom stärksten Gateway).
         $merged = [];
         $keyMap = [];
         $lastTs = [];
-        $deviceKey = (string) $mainDevice['key'];
-        $modelId = (int) ($mainDevice['attrs']['model_id'] ?? 0);
-        $best = $mainDevice;
-        $keyMap[$main][$deviceKey] = $deviceKey;
+        $deviceKey = (string) $leadingDevice['key'];
+        $modelId = (int) ($leadingDevice['attrs']['model_id'] ?? 0);
+        $best = $leadingDevice;
+        $keyMap[$leading][$deviceKey] = $deviceKey;
         foreach ($gateways as $gateway) {
-            if ($gateway === $main || !isset($deviceOf[$gateway])) {
+            if ($gateway === $leading || !isset($deviceOf[$gateway])) {
                 continue;
             }
             $keyMap[$gateway][(string) $deviceOf[$gateway]['key']] = $deviceKey;
@@ -440,7 +448,7 @@ class ShellyBLUDevice extends ShellyModuleBase
                 $best = $deviceOf[$gateway];
             }
         }
-        $deviceEntry = $mainDevice;
+        $deviceEntry = $leadingDevice;
         $deviceEntry['status'] = $best['status'] ?? [];
         $nearest = $this->nearestGateway($state);
         if ($nearest !== '') {
@@ -508,7 +516,7 @@ class ShellyBLUDevice extends ShellyModuleBase
         $this->updateGatewayVariables($state);
     }
 
-    //Statusmeldungen und Ereignisse eines Gateways (NotifyStatus/NotifyEvent): auf die Komponenten des Haupt-Gateways
+    //Statusmeldungen und Ereignisse eines Gateways (NotifyStatus/NotifyEvent): auf die Komponenten des führenden Gateways
     //übersetzen und nur übernehmen, wenn sie neuer sind als der bekannte Wert. Ein Tastendruck-Ereignis liefert außerdem die
     //aktuellen Sensorwerte des Geräts ("sensors") mit.
     private function handleEvents(string $gateway, array $Payload): void
@@ -524,7 +532,8 @@ class ShellyBLUDevice extends ShellyModuleBase
             //per Timer, weil SendDataToParent() nicht direkt aus ReceiveData() heraus aufgerufen werden soll.
             if (microtime(true) - (float) $this->GetBuffer('lazyReadPlanned') > 60) {
                 $this->SetBuffer('lazyReadPlanned', (string) microtime(true));
-                $this->scheduleStartRead('full', false);
+                $this->SendDebug('handleEvents', 'Keine Zuordnung für das Gateway ' . $gateway . ', die Komponenten werden gelesen.', 0);
+                $this->startReadLater('full');
             }
             return;
         }

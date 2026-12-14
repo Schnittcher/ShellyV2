@@ -8,6 +8,8 @@
 ### Fixes
 - Shelly IR-Fernbedienung: Die Funktionsauswahl zeigt lesbare Namen (zum Beispiel "Lauter" statt "volume_up").
 - Shelly Konfigurator: Der Shelly Pro 2 PM (SPSW-202XE12UL) wird ohne deutschen Zusatz angezeigt, und die Fehlermeldung beim Setzen der MQTT-Einstellungen ist übersetzt.
+- Shelly BLU-Gerät: Liefert das Haupt-Gateway das Gerät nicht (nicht erreichbar oder dort nicht angelernt), nimmt die Instanz ein anderes Gateway, das es kennt. Bisher bekam die Instanz dann keine Werte, auch kein RSSI.
+- Shelly BLU-Gerät: Das Debug-Fenster der Instanz zeigt jetzt die Meldungen der Gateways.
 
 ## 13.12.2026 - Version 1.1.15 (Beta Version)
 

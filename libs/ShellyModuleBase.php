@@ -570,6 +570,13 @@ class ShellyModuleBase extends IPSModuleStrict
             return;
         }
         [$kind] = $this->startReadKind();
+        $this->startReadLater($kind);
+    }
+
+    //Abruf per Timer, je Instanz zwischen 0,5 und 29 Sekunden später (nach Instanz-ID). Aus ReceiveData() heraus immer diesen Weg
+    //nehmen, dort darf nicht gesendet werden.
+    protected function startReadLater(string $kind): void
+    {
         $this->SetBuffer('startReadKind', $kind);
         $this->SetTimerInterval('StartRead', 500 + ($this->InstanceID % 20) * 1500);
     }
@@ -578,11 +585,11 @@ class ShellyModuleBase extends IPSModuleStrict
     //Instanz-ID.
     protected function scheduleStartRead(string $kind, bool $immediate): void
     {
-        $this->SetBuffer('startReadKind', $kind);
         if (!$immediate && $this->hasEstablishedVariables()) {
-            $this->SetTimerInterval('StartRead', 500 + ($this->InstanceID % 20) * 1500);
+            $this->startReadLater($kind);
             return;
         }
+        $this->SetBuffer('startReadKind', $kind);
         $this->StartRead();
     }
 
