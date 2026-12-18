@@ -1,5 +1,11 @@
 # Changelog
 
+## 18.12.2026 - Version 1.1.17 (Beta Version)
+
+### Fixes
+- Die Warnung "Darstellung nicht kompatibel" bei reinen Anzeigevariablen ist behoben: Cloud-Status, Eingangsstatus, externe Stromversorgung, Präsenzzone, Batterie, aktuelle Rollladenposition, Helligkeitsstufe und Ladestatus der Wallbox werden jetzt als Wert angezeigt.
+- Shelly BLU TRV: "Externe Temperatur" ist jetzt ein Eingabefeld, die bisherige Darstellung passte nicht zu einer steuerbaren Variable.
+
 ## 14.12.2026 - Version 1.1.16 (Beta Version)
 
 ### Neu

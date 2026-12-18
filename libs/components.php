@@ -26,7 +26,7 @@ trait Components
                 'type'         => VARIABLETYPE_BOOLEAN,
                 'name'         => 'Cloud State',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                 ],
             ],
         ],
@@ -69,7 +69,7 @@ trait Components
                 'type'         => VARIABLETYPE_BOOLEAN,
                 'name'         => 'Input State',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                 ],
             ],
             //Taste eines Eingangs vom Typ "button": Das Gerät meldet für Taster keinen Status (state ist null), der Druck kommt nur als
@@ -1593,7 +1593,7 @@ trait Components
                 'type'         => VARIABLETYPE_FLOAT,
                 'name'         => 'External temperature',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_INPUT,
                     'SUFFIX'       => ' °C'
                 ],
                 'action'        => [
@@ -1649,7 +1649,7 @@ trait Components
                 'type'         => VARIABLETYPE_INTEGER,
                 'name'         => 'Battery',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                     'SUFFIX'       => ' %'
                 ],
             ],
@@ -3041,7 +3041,7 @@ trait Components
                 'type'         => VARIABLETYPE_INTEGER,
                 'name'         => 'Current Position',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                     'ICON'         => 'Shutter',
                     'SUFFIX'       => ' %',
                 ],
@@ -3200,7 +3200,7 @@ trait Components
                     'type'         => VARIABLETYPE_INTEGER,
                     'name'         => 'Battery status',
                     'presentation' => [
-                        'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                        'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                         'SUFFIX'       => ' %'
                     ],
                 ],
@@ -3210,7 +3210,7 @@ trait Components
                     'type'         => VARIABLETYPE_BOOLEAN,
                     'name'         => 'External power source',
                     'presentation' => [
-                        'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                        'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                     ],
                 ],
             ],
@@ -3251,29 +3251,37 @@ trait Components
                 'type'         => VARIABLETYPE_STRING,
                 'name'         => 'Illumination',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_ENUMERATION,
-                    'LAYOUT'       => 1,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                     'OPTIONS'      => '[
                         {
                             "Value": "dark",
                             "Caption": "Dark",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 16711680
+                            "ColorActive": true,
+                            "ColorValue": 16711680,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         },
                         {
                             "Value": "twilight",
                             "Caption": "Twilight",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 16753920
+                            "ColorActive": true,
+                            "ColorValue": 16753920,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         },
                         {
                             "Value": "bright",
                             "Caption": "Bright",
                             "IconActive": false,
                             "IconValue": "",
-                            "Color": 65280
+                            "ColorActive": true,
+                            "ColorValue": 65280,
+                            "ContentColorActive": false,
+                            "ContentColorValue": -1
                         }
                     ]',
                 ],
@@ -3302,7 +3310,7 @@ trait Components
                 'type'         => VARIABLETYPE_BOOLEAN,
                 'name'         => 'Zone Presence',
                 'presentation' => [
-                    'PRESENTATION' => VARIABLE_PRESENTATION_SWITCH,
+                    'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
                 ],
             ],
             'num_objects' => [
