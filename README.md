@@ -45,6 +45,7 @@ Shelly BLU-Geräte (Bluetooth) sprechen nicht selbst mit IP-Symcon, sondern übe
 
 ## 2. Funktionsumfang
 * Alle Shellies ab Generation 2: Schalten (Switch, Cover, Light/Dimmer, RGB, RGBW, CCT, RGBCCT), Messwerte (Energie, Spannung, Strom, Temperatur, Luftfeuchtigkeit, Helligkeit), Eingänge, Rauch- und Flutsensor, Shelly Pill, Shelly Cury, Shelly Camera, DALI, Leitungsschutzschalter (CB), virtuelle Komponenten (Boolean, Number, Enum, Text) und weitere. Die Komponenten werden vom Gerät selbst ermittelt, welche Variablen es je Komponente gibt steht in [Komponenten.md](Komponenten.md).
+* Rollläden mit Lamellen (Raffstore): Lamellenposition anzeigen und setzen (nach der Shelly-Dokumentation gebaut, noch an keinem Raffstore geprüft).
 * "Powered by Shelly" Geräte.
 * Welche Variablen es gibt, wird je Instanz in einer Liste ausgewählt. Komponenten, die Fehler melden, haben zusätzlich die Variablen "Fehler" (übersetzte Fehlercodes) und "Störung".
 * Shelly BLU-Geräte über ein oder mehrere Gateways: Sensoren (z. B. Kontakt, Bewegung, Temperatur, Luftfeuchtigkeit), Tasten, Drehrad, Thermostat (BLU TRV), Empfang je Gateway und das stärkste Gateway, z. B. für die Raumerkennung.

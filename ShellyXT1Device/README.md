@@ -99,6 +99,14 @@ RequestAction(12345, true);  //Status 1 Einschalten;
 RequestAction(12345, false); //Status 1 Ausschalten;
 ```
 
+`void SHY_callRPCFunction(integer $InstanzID, string $method, array $params);`
+Mit dieser Funktion können RPC Funktionen des Geräts ausgeführt werden. Die RPC Funktionen stehen in der API Beschreibung der Shellies: https://shelly-api-docs.shelly.cloud/gen2/
+
+**Beispiel:**
+```php
+SHY_callRPCFunction(12345, 'Shelly.Reboot', []); //Gerät neu starten
+```
+
 ## 4. Spenden
 Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
