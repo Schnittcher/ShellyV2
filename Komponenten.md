@@ -520,6 +520,7 @@ Variable | Ident | Typ | Einheit | Aktion
 ------------ | ------------ | ------------ | ------------ | ------------
 Status | `cover_<Kanal>_state` | Text |  | ja (Zusatzvariable "Aktion Status")
 Aktuelle Position | `cover_<Kanal>_current_pos` | Ganzzahl | % | ja (Zusatzvariable "Aktion Position")
+Lamellenposition | `cover_<Kanal>_slat_pos` | Ganzzahl | % | ja
 Wirkleistung | `cover_<Kanal>_apower` | Zahl | W | 
 Spannung | `cover_<Kanal>_voltage` | Zahl | V | 
 Stromstärke | `cover_<Kanal>_current` | Zahl | A | 

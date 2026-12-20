@@ -30,6 +30,7 @@ Stream-Passwort | Das zugehörige Passwort, wird in die Adresse der Stream-Objek
 Eine Instanz legt nur die Variablen der gewählten Komponente an, zum Beispiel alle Variablen von `switch:0`. Eine Übersicht je Komponente mit Name, Ident, Typ, Einheit und Aktion steht in [Komponenten.md](../Komponenten.md).
 
 * Der Ident einer Variable ist `<Komponente>_<Kanal>_<Feld>`, zum Beispiel `switch_0_output` (Kanal 0 des Switch, Feld `output`).
+* Rollläden mit Lamellen (Raffstore): Ist am Gerät die Lamellensteuerung eingeschaltet, gibt es zusätzlich die Variable "Lamellenposition" (`cover_0_slat_pos`, 0 % geschlossen bis 100 % offen) zum Anzeigen und Setzen. Der Rollladen muss dafür kalibriert sein. Schaltet man die Lamellensteuerung erst später ein, muss man die Komponenten in der Instanz einmal neu auslesen.
 * In der Liste "Variablen" der Instanz kann man einzelne Variablen abwählen.
 * Fast alle Komponenten, die Fehler melden, haben zusätzlich "Fehler" (die Fehlercodes als Text) und "Störung" (Ja/Nein).
 

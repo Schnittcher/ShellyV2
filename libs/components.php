@@ -3063,6 +3063,25 @@ trait Components
                     ],
                 ],
             ],
+            //Lamellen (Raffstore): Das Feld meldet das Gerät nur, wenn die Lamellensteuerung unterstützt und eingeschaltet ist
+            //(Cover-Konfiguration slat.enable), 0 = geschlossen, 100 = offen. Solange die Stellung unbekannt ist, steht dort null.
+            'slat_pos' => [
+                'type'         => VARIABLETYPE_INTEGER,
+                'name'         => 'Slat position',
+                'presentation' => [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_SLIDER,
+                    'ICON'         => 'Shutter',
+                    'SUFFIX'       => ' %',
+                    'MIN'          => 0,
+                    'MAX'          => 100,
+                    'STEP_SIZE'    => 1,
+                ],
+                'action'        => [
+                    'method' => 'Cover.GoToPosition',
+                    'params' => ['id' => '', 'slat_pos' => ''
+                    ]
+                ],
+            ],
             'apower' => [
                 'type'         => VARIABLETYPE_FLOAT,
                 'name'         => 'Active power',

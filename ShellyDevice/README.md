@@ -28,6 +28,7 @@ IR-Fernbedienungen | Nur beim Shelly IR Controller Gen4: Liste der Fernbedienung
 
 Welche Variablen eine Instanz anlegt, hängt von den Komponenten des Geräts ab (Switch, Cover, Eingänge, Messwerte und so weiter). Das Modul liest sie beim Auslesen vom Gerät. Eine Übersicht je Komponente mit Name, Ident, Typ, Einheit und Aktion steht in [Komponenten.md](../Komponenten.md).
 
+* Rollläden mit Lamellen (Raffstore): Ist am Gerät die Lamellensteuerung eingeschaltet, gibt es zusätzlich die Variable "Lamellenposition" (`cover_0_slat_pos`, 0 % geschlossen bis 100 % offen) zum Anzeigen und Setzen. Der Rollladen muss dafür kalibriert sein. Schaltet man die Lamellensteuerung erst später ein, muss man die Komponenten in der Instanz einmal neu auslesen.
 * Der Ident einer Variable ist `<Komponente>_<Kanal>_<Feld>`, zum Beispiel `switch_0_output` (Kanal 0 des Switch, Feld `output`).
 * In der Liste "Variablen" der Instanz kann man einzelne Variablen abwählen.
 * Die Variablen angelernter BLU-Geräte legt das komplette Gerät (z. B. ein BLU Gateway) nicht an, sie gibt es in der Instanz ShellyBLUDevice. Ein BLU TRV (Thermostat) bleibt als Komponente beim Gateway.

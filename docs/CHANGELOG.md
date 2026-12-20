@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.12.2026 - Version 1.1.18 (Beta Version)
+
+### Neu
+- Rollläden mit Lamellen (Raffstore): Neue Variable "Lamellenposition" (0 % geschlossen bis 100 % offen) zum Anzeigen und Setzen. Es gibt sie, wenn am Gerät die Lamellensteuerung eingeschaltet ist.
+- Achtung: Die Unterstützung wurde nach der Shelly-Dokumentation gebaut und noch an keinem Raffstore geprüft, Rückmeldungen sind willkommen.
+
 ## 18.12.2026 - Version 1.1.17 (Beta Version)
 
 ### Fixes
